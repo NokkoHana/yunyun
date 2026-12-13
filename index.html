@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANIVERSE // ARENA — Modern Anime Party & Deduction Games</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Plus Jakarta Sans, Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tone.js pour effets sonores synthétiques -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            night: '#0B0E17',
+            card: '#131826',
+            cardHover: '#1A2033',
+            sakura: '#FF4D6D',
+            electric: '#38BDF8',
+            amberGold: '#FBBF24',
+            indigoGlow: '#818CF8',
+          },
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-night: #0B0E17;
+      --sakura: #FF4D6D;
+      --electric: #38BDF8;
+      --amber: #FBBF24;
+      --indigo: #818CF8;
+    }
+
+    body {
+      background-color: var(--bg-night);
+      color: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(129, 140, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(255, 77, 109, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    }
+
+    /* Glassmorphism Cards & Panels */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(22, 28, 45, 0.78), rgba(13, 17, 28, 0.88));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-card {
+      background: rgba(19, 24, 38, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover:not(:disabled) {
+      background: rgba(26, 32, 51, 0.88);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-modern {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-modern:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-modern:active:not(:disabled) {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    /* Trame Manga éditoriale ultra-légère */
+    .manga-dots {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 12px 12px;
+    }
+
+    /* Animation douce d'apparition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Accessibilité */
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    body.high-contrast {
+      background: #030508 !important;
+    }
+    body.high-contrast .glass-panel,
+    body.high-contrast .glass-card {
+      background: #0A0D14 !important;
+      border: 2px solid rgba(255, 255, 255, 0.45) !important;
+    }
+
+    /* Scrollbar moderne */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E17; }
+    ::-webkit-scrollbar-thumb { background: #26304D; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sakura selection:text-white">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODALE PARAMÈTRES & ACCESSIBILITÉ -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-5 animate-view">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="font-display font-extrabold text-xl text-white flex items-center gap-2">
+          <span>⚙️</span> Paramètres & Accessibilité
+        </h2>
+        <button onclick="UI.toggleSettingsModal(false)" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-night/70 border border-white/10 cursor-pointer">
+          <div>
+            <p class="font-bold text-white">Effets sonores (WebAudio)</p>
+            <p class="text-xs text-slate-400">Retour audio lors des actions et victoires</p>
+          </div>
+          <input type="checkbox" id="chk-sound" checked onchange="AudioFX.setMuted(!this.checked)" class="w-5 h-5 accent-electric rounded cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-night/70 border border-white/10 cursor-pointer">
+          <div>
+            <p class="font-bold text-white">Réduire les animations</p>
+            <p class="text-xs text-slate-400">Désactive les transitions et mouvements</p>
+          </div>
+          <input type="checkbox" id="chk-motion" onchange="UI.toggleAccessibility('reduceMotion', this.checked)" class="w-5 h-5 accent-sakura rounded cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-night/70 border border-white/10 cursor-pointer">
+          <div>
+            <p class="font-bold text-white">Contraste élevé</p>
+            <p class="text-xs text-slate-400">Bordures renforcées et fond ultra-sombre</p>
+          </div>
+          <input type="checkbox" id="chk-contrast" onchange="UI.toggleAccessibility('highContrast', this.checked)" class="w-5 h-5 accent-amberGold rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button onclick="UI.toggleSettingsModal(false)" class="btn-modern px-5 py-2.5 rounded-xl bg-electric text-night font-bold text-sm">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION SUPÉRIEURE ÉPURÉE -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-night/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <button onclick="UI.navigate('menu')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sakura via-indigoGlow to-electric p-[1.5px] shadow-lg shadow-sakura/20">
+          <div class="w-full h-full bg-night rounded-[14px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-white group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+              <circle cx="12" cy="12" r="3" fill="#FF4D6D" stroke="none"></circle>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="font-display font-black tracking-tight text-lg sm:text-xl leading-none text-white flex items-center gap-1.5">
+            <span>ANIVERSE</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-sakura/20 text-sakura text-xs font-mono font-bold">ARENA</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block mt-0.5">Anime Character Party & Deduction</p>
+        </div>
+      </button>
+
+      <!-- Indicateur visuel du Pool Actif (Desktop) -->
+      <div id="header-pool-pill" class="hidden lg:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-card/90 border border-white/10 shadow-inner">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span id="header-pool-text" class="text-xs font-semibold text-slate-200">Chargement du pool...</span>
+        </div>
+        <div id="header-pool-avatars" class="flex -space-x-2 overflow-hidden"></div>
+      </div>
+
+      <!-- Navigation & Actions Rapides -->
+      <nav class="flex items-center gap-1.5 sm:gap-2" aria-label="Navigation principale">
+        <button onclick="UI.navigate('menu')" data-nav="menu" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition">
+          Accueil
+        </button>
+        <button onclick="UI.navigate('lobby')" data-nav="lobby" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+          <span>Salon</span>
+          <span id="nav-mod-badge" class="hidden px-1.5 py-0.2 rounded-full bg-sakura text-white text-[10px] font-mono font-bold">0</span>
+        </button>
+        <button onclick="UI.navigate('profile')" data-nav="profile" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+          <span>Profil</span>
+        </button>
+        <button onclick="UI.toggleSettingsModal(true)" class="p-2 rounded-xl bg-card border border-white/10 hover:border-white/25 text-slate-300 hover:text-white transition" title="Paramètres">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENEUR PRINCIPAL -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Injecté dynamiquement -->
+  </main>
+
+  <!-- PIED DE PAGE ÉPURÉ -->
+  <footer class="border-t border-white/10 bg-night/70 py-4 px-4 sm:px-6 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-300">ANIVERSE // ARENA</span>
+        <span>•</span>
+        <span>Données propulsées par l'API GraphQL AniList</span>
+      </div>
+      <div class="flex items-center gap-4 font-medium">
+        <button onclick="UI.navigate('docs')" class="hover:text-electric transition">Architecture & Modding</button>
+        <button onclick="UI.toggleSettingsModal(true)" class="hover:text-sakura transition">Accessibilité</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE APPLICATIVE MODULAIRE (AudioFX, Store, AniList, Mods, Games)  -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 0. AUDIO FX ENGINE (Synthétiseur doux via Tone.js)
+     * =========================================================================
+     */
+    const AudioFX = {
+      muted: false,
+      initialized: false,
+      synth: null,
+
+      init() {
+        if (this.initialized || typeof Tone === 'undefined') return;
+        try {
+          this.synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.04, release: 0.25 }
+          }).toDestination();
+          this.synth.volume.value = -12;
+          this.initialized = true;
+        } catch (_) {}
+      },
+
+      setMuted(val) {
+        this.muted = !!val;
+      },
+
+      play(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.synth) return;
+        try {
+          if (Tone.context.state !== 'running') Tone.start();
+          const now = Tone.now();
+          if (type === 'click') this.synth.triggerAttackRelease('E5', '32n', now);
+          if (type === 'success') {
+            this.synth.triggerAttackRelease('E5', '16n', now);
+            this.synth.triggerAttackRelease('G#5', '16n', now + 0.07);
+            this.synth.triggerAttackRelease('B5', '8n', now + 0.14);
+          }
+          if (type === 'error') {
+            this.synth.triggerAttackRelease('D3', '16n', now);
+            this.synth.triggerAttackRelease('A2', '8n', now + 0.09);
+          }
+          if (type === 'victory') {
+            ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, i) => {
+              this.synth.triggerAttackRelease(n, '8n', now + i * 0.09);
+            });
+          }
+        } catch (_) {}
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 1. MODULE /state : ÉTAT GLOBAL & PROFIL PERSISTANT
+     * =========================================================================
+     */
+    const Store = {
+      STORAGE_KEY: 'aniverse_arena_v2_state',
+      CACHE_KEY: 'aniverse_arena_v2_cache',
+
+      state: {
+        screen: 'menu', // 'menu' | 'lobby' | 'game' | 'results' | 'profile' | 'docs'
+        lobbyTab: 'setup', // 'setup' | 'modifiers'
+        filtersExpanded: false,
+        importingAniList: false,
+        player: {
+          name: 'KiraRunner',
+          anilistUser: '',
+          stats: {
+            gamesPlayed: 0,
+            wins: 0,
+            totalScore: 0,
+            bestStreak: 0,
+            discoveredIds: [],
+          },
+          achievements: []
+        },
+        accessibility: {
+          reduceMotion: false,
+          highContrast: false
+        },
+        pool: {
+          source: 'popular', // 'popular' | 'anilist'
+          lastUpdated: null,
+          rawCharacters: [],
+          filteredCharacters: [],
+          animeCount: 0,
+          filters: {
+            status: 'ALL',
+            role: 'ALL',
+            yearMin: 1990,
+            yearMax: 2026,
+            minFavourites: 0
+          }
+        },
+        lobby: {
+          selectedGame: 'guess_who', // 'guess_who' | 'codenames' | 'quiz'
+          mode: 'solo', // 'solo' | 'local' | 'online'
+          roomCode: 'SKR8',
+          players: [
+            { id: 'p1', name: 'KiraRunner', ready: true, isBot: false },
+            { id: 'p2', name: 'Akira_AI', ready: true, isBot: true }
+          ],
+          settings: {
+            gridSize: 16,
+            quizRounds: 8,
+            timerSeconds: 20
+          }
+        },
+        activeModifiers: [],
+        lastResult: null
+      },
+
+      load() {
+        try {
+          const saved = localStorage.getItem(this.STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.player) this.state.player = { ...this.state.player, ...parsed.player };
+            if (parsed.accessibility) this.state.accessibility = { ...this.state.accessibility, ...parsed.accessibility };
+            if (parsed.activeModifiers) this.state.activeModifiers = parsed.activeModifiers;
+            if (this.state.lobby.players[0]) {
+              this.state.lobby.players[0].name = this.state.player.name;
+            }
+          }
+        } catch (_) {}
+        this.applyAccessibilityClasses();
+      },
+
+      save() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+            player: this.state.player,
+            accessibility: this.state.accessibility,
+            activeModifiers: this.state.activeModifiers
+          }));
+        } catch (_) {}
+      },
+
+      applyAccessibilityClasses() {
+        document.body.classList.toggle('reduce-motion', !!this.state.accessibility.reduceMotion);
+        document.body.classList.toggle('high-contrast', !!this.state.accessibility.highContrast);
+        const mChk = document.getElementById('chk-motion');
+        const cChk = document.getElementById('chk-contrast');
+        if (mChk) mChk.checked = !!this.state.accessibility.reduceMotion;
+        if (cChk) cChk.checked = !!this.state.accessibility.highContrast;
+      },
+
+      unlockAchievement(id, title, desc) {
+        if (!this.state.player.achievements.includes(id)) {
+          this.state.player.achievements.push(id);
+          this.save();
+          UI.toast(`🏆 Succès débloqué : ${title}`, 'success');
+          AudioFX.play('victory');
+        }
+      },
+
+      recordGameResult({ won, score, bestStreak, discoveredChars = [] }) {
+        const s = this.state.player.stats;
+        s.gamesPlayed += 1;
+        if (won) s.wins += 1;
+        s.totalScore += Math.max(0, Math.round(score));
+        if (bestStreak > s.bestStreak) s.bestStreak = bestStreak;
+        discoveredChars.forEach(c => {
+          if (c && c.id && !s.discoveredIds.includes(c.id)) {
+            s.discoveredIds.push(c.id);
+          }
+        });
+
+        if (s.gamesPlayed >= 1) this.unlockAchievement('first_match', 'Premier Duel', 'Terminer une première partie.');
+        if (won) this.unlockAchievement('first_win', 'Maître de l’Arène', 'Remporter une victoire.');
+        if (bestStreak >= 5) this.unlockAchievement('streak_5', 'Série Électrique', 'Enchaîner 5 bonnes réponses.');
+        if (this.state.activeModifiers.length >= 3) this.unlockAchievement('chaos_survivor', 'Agent du Chaos', 'Jouer avec 3+ modificateurs.');
+        if (s.discoveredIds.length >= 25) this.unlockAchievement('collector_25', 'Archiviste Otaku', 'Rencontrer 25 personnages.');
+        if (this.state.pool.source === 'anilist') this.unlockAchievement('anilist_sync', 'Connexion AniList', 'Importer sa liste personnelle.');
+
+        this.save();
+      }
+    };
+
+    const ACHIEVEMENTS_CATALOG = [
+      { id: 'first_match', title: 'Premier Duel', desc: 'Terminer votre première partie dans l’Arène.', icon: '⚔️' },
+      { id: 'first_win', title: 'Maître de l’Arène', desc: 'Remporter une victoire.', icon: '👑' },
+      { id: 'streak_5', title: 'Série Électrique', desc: 'Enchaîner 5 bonnes réponses d’affilée.', icon: '⚡' },
+      { id: 'chaos_survivor', title: 'Agent du Chaos', desc: 'Jouer avec au moins 3 modificateurs actifs.', icon: '🌀' },
+      { id: 'collector_25', title: 'Archiviste Otaku', desc: 'Rencontrer 25 personnages différents.', icon: '📚' },
+      { id: 'anilist_sync', title: 'Connexion AniList', desc: 'Importer sa liste personnelle AniList.', icon: '🔗' },
+    ];
+
+    /**
+     * =========================================================================
+     * 2. MODULE /services/anilist : CLIENT GRAPHQL ANILIST (100+ PERSOS) & CACHE
+     * =========================================================================
+     */
+    const AniListService = {
+      ENDPOINT: 'https://graphql.anilist.co',
+
+      FALLBACK_CHARACTERS: [
+        { id: 40, name: 'Lelouch Lamperouge', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b40-ch3122.jpg', gender: 'Male', favourites: 88000, role: 'MAIN', animeTitle: 'Code Geass', animeYear: 2006, genres: ['Action', 'Drama', 'Mecha'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Jun Fukuyama', description: 'Prince en exil doté du pouvoir du Geass menant une rébellion sous le masque de Zero.' },
+        { id: 417, name: 'L Lawliet', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b417-04281.jpg', gender: 'Male', favourites: 84000, role: 'MAIN', animeTitle: 'Death Note', animeYear: 2006, genres: ['Mystery', 'Psychological'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Kappei Yamaguchi', description: 'Le plus grand détective du monde, excentrique, amateur de sucreries et rival de Kira.' },
+        { id: 45627, name: 'Levi Ackerman', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddgw.png', gender: 'Male', favourites: 95000, role: 'SUPPORTING', animeTitle: 'Shingeki no Kyojin', animeYear: 2013, genres: ['Action', 'Drama'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Hiroshi Kamiya', description: 'Capitaine de l’escouade des opérations spéciales, surnommé le soldat le plus fort de l’humanité.' },
+        { id: 127691, name: 'Satoru Gojo', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b127691-9z6h27g4l8r6.png', gender: 'Male', favourites: 92000, role: 'SUPPORTING', animeTitle: 'Jujutsu Kaisen', animeYear: 2020, genres: ['Action', 'Supernatural'], listStatus: 'CURRENT', userScore: 9, seiyuu: 'Yuuichi Nakamura', description: 'Exorciste de classe S aux yeux bleus perçants héritiers du Sixième Œil.' },
+        { id: 62, name: 'Zoro Roronoa', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b62-WEvQS236323.png', gender: 'Male', favourites: 89000, role: 'MAIN', animeTitle: 'One Piece', animeYear: 1999, genres: ['Action', 'Adventure'], listStatus: 'CURRENT', userScore: 9, seiyuu: 'Kazuya Nakai', description: 'Épéiste à trois sabres de l’équipage du Chapeau de Paille rêvant de devenir le meilleur sabreur.' },
+        { id: 17, name: 'Naruto Uzumaki', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b17-IazBUAI1572.png', gender: 'Male', favourites: 76000, role: 'MAIN', animeTitle: 'Naruto', animeYear: 2002, genres: ['Action', 'Adventure'], listStatus: 'COMPLETED', userScore: 8, seiyuu: 'Junko Takeuchi', description: 'Ninja hyperactif de Konoha abritant le démon renard à neuf queues.' },
+        { id: 126156, name: 'Frieren', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b126156-22582852.png', gender: 'Female', favourites: 64000, role: 'MAIN', animeTitle: 'Sousou no Frieren', animeYear: 2023, genres: ['Adventure', 'Fantasy'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Atsumi Tanezaki', description: 'Mage elfe quasi immortelle qui entreprend un voyage pour comprendre les humains.' },
+        { id: 13701, name: 'Mikasa Ackerman', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b13701-234234.png', gender: 'Female', favourites: 68000, role: 'MAIN', animeTitle: 'Shingeki no Kyojin', animeYear: 2013, genres: ['Action', 'Drama'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Yui Ishikawa', description: 'Combattante d’élite portant toujours une écharpe rouge, dévouée à la protection d’Eren.' },
+        { id: 73935, name: 'Rem', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b73935-2342.png', gender: 'Female', favourites: 62000, role: 'SUPPORTING', animeTitle: 'Re:Zero', animeYear: 2016, genres: ['Drama', 'Fantasy'], listStatus: 'COMPLETED', userScore: 8, seiyuu: 'Inori Minase', description: 'Servante démon aux cheveux bleus du manoir Roswaal maniant une masse d’armes.' },
+        { id: 127222, name: 'Makima', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b127222-324234.png', gender: 'Female', favourites: 58000, role: 'MAIN', animeTitle: 'Chainsaw Man', animeYear: 2022, genres: ['Action', 'Supernatural'], listStatus: 'COMPLETED', userScore: 8, seiyuu: 'Tomori Kusunoki', description: 'Chasseuse de démons de la Sécurité Publique au regard hypnotique.' },
+        { id: 138101, name: 'Anya Forger', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b138101-3242.png', gender: 'Female', favourites: 59000, role: 'MAIN', animeTitle: 'SPY x FAMILY', animeYear: 2022, genres: ['Action', 'Comedy'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Atsumi Tanezaki', description: 'Petite télépathe espiègle adorant les cacahuètes et les dessins animés d’espionnage.' },
+        { id: 88572, name: 'Violet Evergarden', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b88572-23423.png', gender: 'Female', favourites: 67000, role: 'MAIN', animeTitle: 'Violet Evergarden', animeYear: 2018, genres: ['Drama', 'Fantasy'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Yui Ishikawa', description: 'Ancienne enfant-soldat devenue poupée de souvenirs automates.' },
+        { id: 11, name: 'Edward Elric', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b11-2342.png', gender: 'Male', favourites: 74000, role: 'MAIN', animeTitle: 'Fullmetal Alchemist: Brotherhood', animeYear: 2009, genres: ['Action', 'Fantasy'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Romi Park', description: 'Le plus jeune Alchimiste d’État de l’histoire, équipé d’automails en acier.' },
+        { id: 1, name: 'Spike Spiegel', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b1-2342.png', gender: 'Male', favourites: 71000, role: 'MAIN', animeTitle: 'Cowboy Bebop', animeYear: 1998, genres: ['Action', 'Sci-Fi'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Kouichi Yamadera', description: 'Chasseur de primes nonchalant voyageant à bord du Bebop.' },
+        { id: 35252, name: 'Rintarou Okabe', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b35252-2342.png', gender: 'Male', favourites: 73000, role: 'MAIN', animeTitle: 'Steins;Gate', animeYear: 2011, genres: ['Sci-Fi', 'Thriller'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Mamoru Miyano', description: 'Savant fou autoproclamé Hououin Kyouma envoyant des messages dans le passé.' },
+        { id: 36828, name: 'Killua Zoldyck', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b36828-2342.png', gender: 'Male', favourites: 86000, role: 'MAIN', animeTitle: 'Hunter x Hunter (2011)', animeYear: 2011, genres: ['Action', 'Adventure'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Mariya Ise', description: 'Héritier prodige d’une famille d’assassins maîtrisant l’électricité du Nen.' },
+        { id: 126071, name: 'Tanjiro Kamado', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b126071-2342.png', gender: 'Male', favourites: 61000, role: 'MAIN', animeTitle: 'Kimetsu no Yaiba', animeYear: 2019, genres: ['Action', 'Supernatural'], listStatus: 'COMPLETED', userScore: 8, seiyuu: 'Natsuki Hanae', description: 'Pourfendeur de démons au cœur pur doté d’un odorat surhumain.' },
+        { id: 127518, name: 'Nezuko Kamado', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b127518-2342.png', gender: 'Female', favourites: 56000, role: 'MAIN', animeTitle: 'Kimetsu no Yaiba', animeYear: 2019, genres: ['Action', 'Supernatural'], listStatus: 'COMPLETED', userScore: 8, seiyuu: 'Akari Kitou', description: 'Sœur cadette de Tanjiro transformée en démon mais protégeant les humains.' },
+        { id: 88844, name: 'Kaguya Shinomiya', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b88844-2342.png', gender: 'Female', favourites: 54000, role: 'MAIN', animeTitle: 'Kaguya-sama wa Kokurasetai', animeYear: 2019, genres: ['Comedy', 'Romance'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Aoi Koga', description: 'Vice-présidente géniale et fière du conseil des élèves de Shuchiin.' },
+        { id: 40882, name: 'Eren Yeager', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b40882-2342.png', gender: 'Male', favourites: 79000, role: 'MAIN', animeTitle: 'Shingeki no Kyojin', animeYear: 2013, genres: ['Action', 'Drama'], listStatus: 'COMPLETED', userScore: 9, seiyuu: 'Yuuki Kaji', description: 'Jeune homme obsédé par la liberté capable de se transformer en Titan Assaillant.' },
+        { id: 13, name: 'Alphonse Elric', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b13-2342.png', gender: 'Male', favourites: 43000, role: 'MAIN', animeTitle: 'Fullmetal Alchemist: Brotherhood', animeYear: 2009, genres: ['Action', 'Fantasy'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Rie Kugimiya', description: 'Âme liée à une armure géante suite à une transmutation humaine interdite.' },
+        { id: 120649, name: 'Zero Two', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b120649-2342.png', gender: 'Female', favourites: 65000, role: 'MAIN', animeTitle: 'DARLING in the FRANXX', animeYear: 2018, genres: ['Action', 'Mecha', 'Sci-Fi'], listStatus: 'COMPLETED', userScore: 7, seiyuu: 'Haruka Tomatsu', description: 'Pilote d’élite mystérieuse aux cornes rouges.' },
+        { id: 63, name: 'Nami', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b63-2342.png', gender: 'Female', favourites: 42000, role: 'MAIN', animeTitle: 'One Piece', animeYear: 1999, genres: ['Action', 'Adventure'], listStatus: 'CURRENT', userScore: 9, seiyuu: 'Akemi Okamura', description: 'Navigatrice experte de l’équipage du Chapeau de Paille.' },
+        { id: 30, name: 'Gon Freecss', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b30-2342.png', gender: 'Male', favourites: 49000, role: 'MAIN', animeTitle: 'Hunter x Hunter (2011)', animeYear: 2011, genres: ['Action', 'Adventure'], listStatus: 'COMPLETED', userScore: 10, seiyuu: 'Megumi Han', description: 'Garçon optimiste élevé sur l’Île de la Baleine qui devient Hunter.' },
+        { id: 126635, name: 'Power', image: 'https://s4.anilist.co/file/anilistcdn/character/large/b126635-2342.png', gender: 'Female', favourites: 57000, role: 'MAIN', animeTitle: 'Chainsaw Man', animeYear: 2022, genres: ['Action', 'Comedy'], listStatus: 'COMPLETED', userScore: 8, seiyuu: 'Fairouz Ai', description: 'Homme-démon du Sang extravagante et amoureuse de son chat Miaou.' }
+      ],
+
+      async queryGraphQL(query, variables = {}) {
+        const res = await fetch(this.ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ query, variables })
+        });
+        const json = await res.json();
+        if (!res.ok || json.errors) {
+          throw new Error(json.errors?.[0]?.message || `Erreur HTTP ${res.status}`);
+        }
+        return json.data;
+      },
+
+      // Charge 2 pages de personnages populaires (jusqu'à 100 personnages)
+      async loadPopularPool(forceRefresh = false) {
+        const cached = this.getCache('popular_pool_100');
+        if (cached && !forceRefresh) {
+          this.setPoolData(cached.characters, 'popular', cached.timestamp);
+          return cached.characters;
+        }
+
+        const query = `
+          query {
+            p1: Page(page: 1, perPage: 50) {
+              characters(sort: FAVOURITES_DESC) {
+                id
+                name { full }
+                image { large }
+                gender
+                favourites
+                description
+                media(sort: POPULARITY_DESC, perPage: 1) {
+                  edges {
+                    characterRole
+                    voiceActors(language: JAPANESE, sort: FAVOURITES_DESC) {
+                      name { full }
+                    }
+                    node {
+                      id
+                      title { romaji english }
+                      seasonYear
+                      genres
+                    }
+                  }
+                }
+              }
+            }
+            p2: Page(page: 2, perPage: 50) {
+              characters(sort: FAVOURITES_DESC) {
+                id
+                name { full }
+                image { large }
+                gender
+                favourites
+                description
+                media(sort: POPULARITY_DESC, perPage: 1) {
+                  edges {
+                    characterRole
+                    voiceActors(language: JAPANESE, sort: FAVOURITES_DESC) {
+                      name { full }
+                    }
+                    node {
+                      id
+                      title { romaji english }
+                      seasonYear
+                      genres
+                    }
+                  }
+                }
+              }
+            }
+          }
+        `;
+
+        try {
+          const data = await this.queryGraphQL(query);
+          const rawList = [...(data?.p1?.characters || []), ...(data?.p2?.characters || [])];
+          const map = new Map();
+
+          rawList.forEach(c => {
+            if (!c.image?.large || c.image.large.includes('default.jpg')) return;
+            const edge = c.media?.edges?.[0];
+            const media = edge?.node;
+            map.set(c.id, {
+              id: c.id,
+              name: c.name?.full || 'Inconnu',
+              image: c.image.large,
+              gender: c.gender || 'Unknown',
+              favourites: c.favourites || 0,
+              role: edge?.characterRole || 'MAIN',
+              animeTitle: media?.title?.english || media?.title?.romaji || 'Anime Populaire',
+              animeYear: media?.seasonYear || 2016,
+              genres: media?.genres || [],
+              listStatus: 'COMPLETED',
+              userScore: 9,
+              seiyuu: edge?.voiceActors?.[0]?.name?.full || 'Voix Japonaise Officielle',
+              description: this.cleanDescription(c.description)
+            });
+          });
+
+          const chars = Array.from(map.values());
+          if (chars.length >= 25) {
+            this.saveCache('popular_pool_100', chars);
+            this.setPoolData(chars, 'popular', Date.now());
+            return chars;
+          }
+          throw new Error('Résultat insuffisant');
+        } catch (err) {
+          this.setPoolData(this.FALLBACK_CHARACTERS, 'popular', Date.now());
+          return this.FALLBACK_CHARACTERS;
+        }
+      },
+
+      async importUserPool(username, forceRefresh = false) {
+        const cleanUser = (username || '').trim();
+        if (!cleanUser) throw new Error('Veuillez saisir un pseudo AniList valide.');
+
+        const cacheKey = `user_${cleanUser.toLowerCase()}`;
+        const cached = this.getCache(cacheKey);
+        if (cached && !forceRefresh) {
+          this.setPoolData(cached.characters, 'anilist', cached.timestamp);
+          return cached.characters;
+        }
+
+        const query = `
+          query ($userName: String) {
+            MediaListCollection(userName: $userName, type: ANIME, status_in: [COMPLETED, CURRENT, PAUSED, REPEATING]) {
+              lists {
+                status
+                entries {
+                  score(format: POINT_10)
+                  media {
+                    id
+                    title { romaji english }
+                    seasonYear
+                    genres
+                    characters(sort: [ROLE, FAVOURITES_DESC], perPage: 8) {
+                      edges {
+                        role
+                        voiceActors(language: JAPANESE, sort: FAVOURITES_DESC) {
+                          name { full }
+                        }
+                        node {
+                          id
+                          name { full }
+                          image { large }
+                          gender
+                          favourites
+                          description
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        `;
+
+        try {
+          const data = await this.queryGraphQL(query, { userName: cleanUser });
+          const lists = data?.MediaListCollection?.lists || [];
+          if (!lists.length) {
+            throw new Error(`Aucun anime trouvé pour « ${cleanUser} » (profil privé ou liste vide).`);
+          }
+
+          const charMap = new Map();
+          lists.forEach(list => {
+            (list.entries || []).forEach(entry => {
+              const media = entry.media;
+              if (!media) return;
+              (media.characters?.edges || []).forEach(edge => {
+                const node = edge.node;
+                if (!node || !node.image?.large || node.image.large.includes('default.jpg')) return;
+                if (!charMap.has(node.id)) {
+                  charMap.set(node.id, {
+                    id: node.id,
+                    name: node.name?.full || 'Inconnu',
+                    image: node.image.large,
+                    gender: node.gender || 'Unknown',
+                    favourites: node.favourites || 0,
+                    role: edge.role || 'SUPPORTING',
+                    animeTitle: media.title?.english || media.title?.romaji || 'Anime',
+                    animeYear: media.seasonYear || 2016,
+                    genres: media.genres || [],
+                    listStatus: list.status || 'COMPLETED',
+                    userScore: entry.score || 0,
+                    seiyuu: edge.voiceActors?.[0]?.name?.full || 'Non renseigné',
+                    description: this.cleanDescription(node.description)
+                  });
+                }
+              });
+            });
+          });
+
+          const characters = Array.from(charMap.values());
+          if (characters.length < 10) {
+            throw new Error(`Trop peu de personnages trouvés (${characters.length}) sur ce profil.`);
+          }
+
+          Store.state.player.anilistUser = cleanUser;
+          Store.save();
+          this.saveCache(cacheKey, characters);
+          this.setPoolData(characters, 'anilist', Date.now());
+          return characters;
+        } catch (err) {
+          if (err.message.includes('User not found') || err.message.includes('Not Found')) {
+            throw new Error(`Utilisateur AniList « ${cleanUser} » introuvable.`);
+          }
+          throw err;
+        }
+      },
+
+      cleanDescription(desc) {
+        if (!desc) return 'Personnage emblématique issu de l’univers anime.';
+        return desc
+          .replace(/~!.*?!~/gs, '[Spoiler masqué]')
+          .replace(/<[^>]*>/g, '')
+          .replace(/__|\*\*/g, '')
+          .slice(0, 220) + (desc.length > 220 ? '...' : '');
+      },
+
+      setPoolData(characters, source, timestamp) {
+        Store.state.pool.rawCharacters = characters;
+        Store.state.pool.source = source;
+        Store.state.pool.lastUpdated = timestamp;
+        this.applyFilters();
+      },
+
+      applyFilters() {
+        const { rawCharacters, filters } = Store.state.pool;
+        const hasMyFavModifier = Store.state.activeModifiers.includes('my_favorites');
+
+        const filtered = rawCharacters.filter(c => {
+          if (filters.status !== 'ALL' && c.listStatus !== filters.status) return false;
+          if (filters.role !== 'ALL' && c.role !== filters.role) return false;
+          if (c.animeYear && (c.animeYear < filters.yearMin || c.animeYear > filters.yearMax)) return false;
+          if (c.favourites < filters.minFavourites) return false;
+          if (hasMyFavModifier && Store.state.pool.source === 'anilist' && (c.userScore || 0) <= 8) return false;
+          return true;
+        });
+
+        Store.state.pool.filteredCharacters = filtered.length >= 8 ? filtered : rawCharacters;
+        const uniqueAnimes = new Set(Store.state.pool.filteredCharacters.map(c => c.animeTitle));
+        Store.state.pool.animeCount = uniqueAnimes.size;
+
+        UI.updateHeaderPoolBadge();
+      },
+
+      saveCache(key, characters) {
+        try {
+          const all = JSON.parse(localStorage.getItem(Store.CACHE_KEY) || '{}');
+          all[key] = { timestamp: Date.now(), characters: characters.slice(0, 250) };
+          localStorage.setItem(Store.CACHE_KEY, JSON.stringify(all));
+        } catch (_) {}
+      },
+
+      getCache(key) {
+        try {
+          const all = JSON.parse(localStorage.getItem(Store.CACHE_KEY) || '{}');
+          const entry = all[key];
+          if (entry && (Date.now() - entry.timestamp) < 6 * 3600 * 1000) return entry;
+        } catch (_) {}
+        return null;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. MODULE /modifiers : MODIFICATEURS DE GAMEPLAY AVEC BADGES D'IMPACT
+     * =========================================================================
+     */
+    const MODIFIERS_REGISTRY = [
+      {
+        id: 'blur',
+        name: 'Flou Progressif',
+        icon: '🌫️',
+        category: 'Visuel',
+        catColor: 'text-electric bg-electric/15 border-electric/30',
+        description: 'Les portraits démarrent très flous (18px) et gagnent en netteté à mesure que le temps s’écoule.',
+        compatibleGames: ['guess_who', 'codenames', 'quiz'],
+        hooks: {
+          renderTransform({ elapsedRatio = 0 }) {
+            const blurPx = Math.max(0, Math.round(18 * (1 - elapsedRatio)));
+            return { filter: `blur(${blurPx}px)` };
+          }
+        }
+      },
+      {
+        id: 'transform',
+        name: 'Miroir & Négatif',
+        icon: '🪞',
+        category: 'Visuel',
+        catColor: 'text-electric bg-electric/15 border-electric/30',
+        description: 'Inverse horizontalement tous les visuels et applique une inversion chromatique cybernétique.',
+        compatibleGames: ['guess_who', 'codenames', 'quiz'],
+        hooks: {
+          renderTransform() {
+            return { transform: 'scaleX(-1)', filter: 'invert(0.9) hue-rotate(180deg)' };
+          }
+        }
+      },
+      {
+        id: 'sudden_death',
+        name: 'Mort Subite',
+        icon: '💀',
+        category: 'Règle',
+        catColor: 'text-sakura bg-sakura/15 border-sakura/30',
+        description: 'Zéro droit à l’erreur ! La moindre mauvaise réponse ou accusation met fin à la partie.',
+        compatibleGames: ['guess_who', 'quiz'],
+        hooks: {
+          onGuess({ isCorrect, engineState }) {
+            if (!isCorrect) {
+              engineState.forceGameOver = true;
+              engineState.gameOverReason = '💀 MORT SUBITE déclenchée suite à une erreur !';
+            }
+          }
+        }
+      },
+      {
+        id: 'crazy_clock',
+        name: 'Chrono Fou',
+        icon: '⏱️',
+        category: 'Chrono',
+        catColor: 'text-amberGold bg-amberGold/15 border-amberGold/30',
+        description: 'Le temps imparti diminue de 2 secondes à chaque nouvelle manche. Gardez votre sang-froid !',
+        compatibleGames: ['guess_who', 'quiz'],
+        hooks: {
+          onRoundStart({ engineState }) {
+            if (engineState.round > 1 && engineState.maxTime > 6) {
+              engineState.maxTime = Math.max(6, engineState.maxTime - 2);
+              engineState.timeLeft = engineState.maxTime;
+            }
+          }
+        }
+      },
+      {
+        id: 'no_name',
+        name: 'Silhouette & Anonyme',
+        icon: '👤',
+        category: 'Visuel',
+        catColor: 'text-electric bg-electric/15 border-electric/30',
+        description: 'Masque les noms et transforme tous les portraits en silhouettes noires.',
+        compatibleGames: ['guess_who', 'codenames', 'quiz'],
+        hooks: {
+          renderTransform() {
+            return { filter: 'brightness(0) contrast(1.4)', hideName: true };
+          }
+        }
+      },
+      {
+        id: 'memory_duel',
+        name: 'Duel de Mémoire',
+        icon: '🧠',
+        category: 'Chrono',
+        catColor: 'text-amberGold bg-amberGold/15 border-amberGold/30',
+        description: 'Les portraits restent visibles uniquement pendant les 3.5 premières secondes du tour !',
+        compatibleGames: ['guess_who', 'codenames', 'quiz'],
+        hooks: {
+          renderTransform({ elapsedSeconds = 0 }) {
+            if (elapsedSeconds > 3.5) return { hiddenMemory: true };
+            return {};
+          }
+        }
+      },
+      {
+        id: 'dirty_hands',
+        name: 'Mains Sales (2e Assassin)',
+        icon: '🗡️',
+        category: 'Règle',
+        catColor: 'text-sakura bg-sakura/15 border-sakura/30',
+        description: 'Ajoute un second Assassin secret dans la grille 5×5 de Code Name. Tension extrême !',
+        compatibleGames: ['codenames'],
+        hooks: {
+          onInitCodeNames({ roles }) {
+            const idx = roles.findIndex(r => r === 'bystander');
+            if (idx !== -1) roles[idx] = 'assassin';
+          }
+        }
+      },
+      {
+        id: 'my_favorites',
+        name: 'Mes Anime > 8/10',
+        icon: '⭐',
+        category: 'Pool',
+        catColor: 'text-indigoGlow bg-indigoGlow/15 border-indigoGlow/30',
+        description: 'Conserve uniquement les personnages issus de vos anime notés > 8 sur AniList (+25% score).',
+        compatibleGames: ['guess_who', 'codenames', 'quiz'],
+        hooks: {
+          modifyScore({ baseScore }) {
+            return Math.round(baseScore * 1.25);
+          }
+        }
+      }
+    ];
+
+    const ModifierSystem = {
+      getActive() {
+        return MODIFIERS_REGISTRY.filter(m => Store.state.activeModifiers.includes(m.id));
+      },
+
+      toggle(id) {
+        const idx = Store.state.activeModifiers.indexOf(id);
+        if (idx >= 0) Store.state.activeModifiers.splice(idx, 1);
+        else Store.state.activeModifiers.push(id);
+        Store.save();
+        AniListService.applyFilters();
+        UI.updateNavModCount();
+        AudioFX.play('click');
+      },
+
+      pickRandom(count = 1) {
+        const gameId = Store.state.lobby.selectedGame;
+        const compatible = MODIFIERS_REGISTRY.filter(m => m.compatibleGames.includes(gameId));
+        const shuffled = [...compatible].sort(() => Math.random() - 0.5);
+        Store.state.activeModifiers = shuffled.slice(0, count).map(m => m.id);
+        Store.save();
+        AniListService.applyFilters();
+        UI.updateNavModCount();
+        AudioFX.play('success');
+      },
+
+      runHook(hookName, payload) {
+        for (const mod of this.getActive()) {
+          if (mod.hooks && typeof mod.hooks[hookName] === 'function') {
+            mod.hooks[hookName](payload);
+          }
+        }
+      },
+
+      computeVisualStyle(context = {}) {
+        let filters = [];
+        let transforms = [];
+        let hideName = false;
+        let hiddenMemory = false;
+
+        for (const mod of this.getActive()) {
+          if (mod.hooks?.renderTransform) {
+            const res = mod.hooks.renderTransform(context) || {};
+            if (res.filter) filters.push(res.filter);
+            if (res.transform) transforms.push(res.transform);
+            if (res.hideName) hideName = true;
+            if (res.hiddenMemory) hiddenMemory = true;
+          }
+        }
+
+        return {
+          cssStyle: `${filters.length ? `filter: ${filters.join(' ')};` : ''} ${transforms.length ? `transform: ${transforms.join(' ')};` : ''}`,
+          hideName,
+          hiddenMemory
+        };
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 4. MODULE /games : MOTEUR DE JEU & 3 JEUX COMPLETS
+     * =========================================================================
+     */
+    const Utils = {
+      shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      },
+      sample(arr, n) {
+        return this.shuffle(arr).slice(0, n);
+      }
+    };
+
+    // --- JEU 1 : QUI EST-CE ? ---
+    const GuessWhoGame = {
+      id: 'guess_who',
+      state: null,
+
+      init(pool, settings) {
+        const size = Math.min(settings.gridSize || 16, pool.length);
+        const boardChars = Utils.sample(pool, size);
+        const isLocal2P = Store.state.lobby.mode === 'local';
+
+        const secretForP1 = boardChars[Math.floor(Math.random() * boardChars.length)];
+        const secretForP2 = boardChars[Math.floor(Math.random() * boardChars.length)];
+
+        this.state = {
+          gameId: 'guess_who',
+          isLocal2P,
+          turn: 1,
+          passScreen: false,
+          revealOwnSecret: false,
+          board: boardChars,
+          eliminatedP1: [],
+          eliminatedP2: [],
+          secretForP1,
+          secretForP2,
+          accuseMode: false,
+          qaHistory: [],
+          round: 1,
+          score: 1000,
+          streak: 0,
+          bestStreak: 0,
+          maxTime: settings.timerSeconds || 25,
+          timeLeft: settings.timerSeconds || 25,
+          elapsedSeconds: 0,
+          forceGameOver: false,
+          gameOverReason: '',
+          won: false,
+          missedCharacters: []
+        };
+
+        this.state.availableQuestions = this.buildQuestions(boardChars);
+        ModifierSystem.runHook('onRoundStart', { engineState: this.state });
+        return this.state;
+      },
+
+      buildQuestions(chars) {
+        const animes = [...new Set(chars.map(c => c.animeTitle))];
+        const topAnime = animes[0] || 'Shingeki no Kyojin';
+        const secondAnime = animes[1] || 'Jujutsu Kaisen';
+
+        return [
+          { id: 'female', label: 'Est-ce un personnage féminin ?', check: c => c.gender === 'Female' },
+          { id: 'male', label: 'Est-ce un personnage masculin ?', check: c => c.gender === 'Male' },
+          { id: 'main', label: 'Est-ce un protagoniste principal (MAIN) ?', check: c => c.role === 'MAIN' },
+          { id: 'modern', label: 'Son anime est-il sorti après 2018 ?', check: c => (c.animeYear || 0) > 2018 },
+          { id: 'classic', label: 'Son anime est-il sorti avant 2015 ?', check: c => (c.animeYear || 9999) < 2015 },
+          { id: 'popular', label: 'A-t-il plus de 65 000 favoris AniList ?', check: c => (c.favourites || 0) > 65000 },
+          { id: 'action', label: 'Vient-il d’un anime d’Action ?', check: c => (c.genres || []).includes('Action') },
+          { id: 'fantasy', label: 'Vient-il d’un anime Fantasy / Surnaturel ?', check: c => (c.genres || []).some(g => ['Fantasy', 'Supernatural'].includes(g)) },
+          { id: 'anime1', label: `Vient-il de « ${topAnime} » ?`, check: c => c.animeTitle === topAnime },
+          { id: 'anime2', label: `Vient-il de « ${secondAnime} » ?`, check: c => c.animeTitle === secondAnime },
+        ];
+      },
+
+      onAction(action) {
+        const s = this.state;
+        if (this.isOver()) return s;
+
+        if (action.type === 'CONFIRM_PASS') {
+          s.passScreen = false;
+          s.revealOwnSecret = false;
+          s.elapsedSeconds = 0;
+          return s;
+        }
+
+        if (action.type === 'TOGGLE_REVEAL_SECRET') {
+          s.revealOwnSecret = !s.revealOwnSecret;
+          AudioFX.play('click');
+          return s;
+        }
+
+        const activeEliminated = s.turn === 1 ? s.eliminatedP1 : s.eliminatedP2;
+        const targetSecret = s.turn === 1 ? s.secretForP1 : s.secretForP2;
+
+        if (action.type === 'TOGGLE_ELIMINATE') {
+          if (s.accuseMode) {
+            const chosen = s.board.find(c => c.id === action.charId);
+            const isCorrect = chosen && chosen.id === targetSecret.id;
+            ModifierSystem.runHook('onGuess', { isCorrect, engineState: s });
+
+            if (isCorrect) {
+              AudioFX.play('victory');
+              s.won = true;
+              s.streak += 1;
+              s.bestStreak = Math.max(s.bestStreak, s.streak);
+              s.score += 500;
+              s.forceGameOver = true;
+              s.gameOverReason = `🎉 Joueur ${s.turn} a démasqué ${targetSecret.name} !`;
+            } else {
+              AudioFX.play('error');
+              s.score = Math.max(0, s.score - 250);
+              s.accuseMode = false;
+              if (chosen) s.missedCharacters.push(chosen);
+              if (!s.forceGameOver) {
+                UI.toast(`❌ Raté ! Ce n'était pas ${chosen?.name}. (-250 pts)`, 'error');
+                if (s.isLocal2P) this.switchTurn();
+              }
+            }
+            return s;
+          }
+
+          const idx = activeEliminated.indexOf(action.charId);
+          if (idx >= 0) activeEliminated.splice(idx, 1);
+          else activeEliminated.push(action.charId);
+          AudioFX.play('click');
+        }
+
+        if (action.type === 'TOGGLE_ACCUSE_MODE') {
+          s.accuseMode = !s.accuseMode;
+          AudioFX.play('click');
+        }
+
+        if (action.type === 'ASK_QUESTION') {
+          const q = s.availableQuestions.find(item => item.id === action.questionId);
+          if (!q) return s;
+          const answer = q.check(targetSecret);
+          s.qaHistory.unshift({ player: s.turn, question: q.label, answer });
+          s.score = Math.max(100, s.score - 60);
+          s.round += 1;
+          AudioFX.play(answer ? 'success' : 'error');
+
+          ModifierSystem.runHook('onRoundStart', { engineState: s });
+          if (s.isLocal2P) this.switchTurn();
+        }
+
+        if (action.type === 'AUTO_FILTER_LAST') {
+          const last = s.qaHistory[0];
+          if (!last) return s;
+          const q = s.availableQuestions.find(item => item.label === last.question);
+          if (!q) return s;
+          s.board.forEach(c => {
+            const matches = q.check(c);
+            if (matches !== last.answer && !activeEliminated.includes(c.id)) {
+              activeEliminated.push(c.id);
+            }
+          });
+          AudioFX.play('click');
+        }
+
+        return s;
+      },
+
+      switchTurn() {
+        const s = this.state;
+        s.turn = s.turn === 1 ? 2 : 1;
+        s.passScreen = true;
+        s.revealOwnSecret = false;
+        s.accuseMode = false;
+      },
+
+      tick(dt) {
+        const s = this.state;
+        if (!this.isOver() && !s.passScreen) s.elapsedSeconds += dt;
+      },
+
+      getState() { return this.state; },
+      isOver() { return !!this.state?.forceGameOver; }
+    };
+
+    // --- JEU 2 : CODE NAME (5x5) ---
+    const CodeNamesGame = {
+      id: 'codenames',
+      state: null,
+
+      init(pool) {
+        const cardsChars = Utils.sample(pool, 25);
+        const roles = [
+          ...Array(9).fill('red'),
+          ...Array(8).fill('blue'),
+          ...Array(7).fill('bystander'),
+          'assassin'
+        ];
+
+        ModifierSystem.runHook('onInitCodeNames', { roles });
+
+        const shuffledRoles = Utils.shuffle(roles);
+        const grid = cardsChars.map((char, idx) => ({
+          index: idx,
+          character: char,
+          role: shuffledRoles[idx],
+          revealed: false
+        }));
+
+        this.state = {
+          gameId: 'codenames',
+          grid,
+          currentTeam: 'red',
+          spymasterView: false,
+          spymasterWarning: false,
+          clue: { word: '', count: 1, active: false, guessesLeft: 0 },
+          redRemaining: grid.filter(c => c.role === 'red').length,
+          blueRemaining: grid.filter(c => c.role === 'blue').length,
+          score: 1200,
+          streak: 0,
+          bestStreak: 0,
+          elapsedSeconds: 0,
+          forceGameOver: false,
+          gameOverReason: '',
+          won: false,
+          missedCharacters: []
+        };
+        return this.state;
+      },
+
+      onAction(action) {
+        const s = this.state;
+        if (this.isOver()) return s;
+
+        if (action.type === 'REQUEST_SPYMASTER') {
+          if (s.spymasterView) s.spymasterView = false;
+          else s.spymasterWarning = true;
+        }
+        if (action.type === 'CONFIRM_SPYMASTER') {
+          s.spymasterWarning = false;
+          s.spymasterView = true;
+          AudioFX.play('click');
+        }
+        if (action.type === 'CANCEL_SPYMASTER') {
+          s.spymasterWarning = false;
+        }
+        if (action.type === 'SET_CLUE') {
+          const word = (action.word || '').trim().split(/\s+/)[0] || 'ANIME';
+          const count = Math.max(1, Math.min(9, parseInt(action.count, 10) || 1));
+          s.clue = { word: word.toUpperCase(), count, active: true, guessesLeft: count + 1 };
+          s.spymasterView = false;
+          AudioFX.play('success');
+        }
+        if (action.type === 'REVEAL_CARD') {
+          const card = s.grid[action.index];
+          if (!card || card.revealed) return s;
+
+          card.revealed = true;
+          s.redRemaining = s.grid.filter(c => c.role === 'red' && !c.revealed).length;
+          s.blueRemaining = s.grid.filter(c => c.role === 'blue' && !c.revealed).length;
+
+          if (card.role === 'assassin') {
+            AudioFX.play('error');
+            s.missedCharacters.push(card.character);
+            s.forceGameOver = true;
+            s.won = false;
+            const otherTeam = s.currentTeam === 'red' ? 'BLEUE' : 'ROUGE';
+            s.gameOverReason = `☠️ ASSASSIN RÉVÉLÉ (${card.character.name}) ! Victoire de l'équipe ${otherTeam} !`;
+            return s;
+          }
+          if (s.redRemaining === 0) {
+            AudioFX.play('victory');
+            s.forceGameOver = true;
+            s.won = true;
+            s.gameOverReason = '🔴 L’Équipe SAKURA (Rouge) a identifié tous ses agents !';
+            return s;
+          }
+          if (s.blueRemaining === 0) {
+            AudioFX.play('victory');
+            s.forceGameOver = true;
+            s.won = true;
+            s.gameOverReason = '🔵 L’Équipe ÉLECTRIQUE (Bleue) a identifié tous ses agents !';
+            return s;
+          }
+          if (card.role === s.currentTeam) {
+            AudioFX.play('success');
+            s.streak += 1;
+            s.bestStreak = Math.max(s.bestStreak, s.streak);
+            s.score += 150;
+            if (s.clue.active) {
+              s.clue.guessesLeft -= 1;
+              if (s.clue.guessesLeft <= 0) this.endTurn();
+            }
+          } else {
+            AudioFX.play('error');
+            s.streak = 0;
+            s.missedCharacters.push(card.character);
+            this.endTurn();
+          }
+        }
+        if (action.type === 'END_TURN') {
+          this.endTurn();
+          AudioFX.play('click');
+        }
+        return s;
+      },
+
+      endTurn() {
+        const s = this.state;
+        s.currentTeam = s.currentTeam === 'red' ? 'blue' : 'red';
+        s.clue = { word: '', count: 1, active: false, guessesLeft: 0 };
+        s.spymasterView = false;
+        s.elapsedSeconds = 0;
+      },
+
+      tick(dt) {
+        if (!this.isOver()) this.state.elapsedSeconds += dt;
+      },
+
+      getState() { return this.state; },
+      isOver() { return !!this.state?.forceGameOver; }
+    };
+
+    // --- JEU 3 : QUIZ PERSONNAGE ---
+    const QuizGame = {
+      id: 'quiz',
+      state: null,
+
+      init(pool, settings) {
+        const totalRounds = Math.min(settings.quizRounds || 8, pool.length);
+        const targets = Utils.sample(pool, totalRounds);
+
+        this.state = {
+          gameId: 'quiz',
+          pool,
+          targets,
+          round: 1,
+          totalRounds,
+          currentQuestion: null,
+          answered: false,
+          selectedOptionId: null,
+          score: 0,
+          streak: 0,
+          bestStreak: 0,
+          correctCount: 0,
+          maxTime: settings.timerSeconds || 15,
+          timeLeft: settings.timerSeconds || 15,
+          elapsedSeconds: 0,
+          forceGameOver: false,
+          gameOverReason: '',
+          won: false,
+          missedCharacters: []
+        };
+
+        this.generateRound();
+        return this.state;
+      },
+
+      generateRound() {
+        const s = this.state;
+        const target = s.targets[s.round - 1];
+        const distractors = Utils.sample(s.pool.filter(c => c.id !== target.id), 3);
+        const options = Utils.shuffle([target, ...distractors]);
+
+        const types = ['portrait_zoom', 'which_anime', 'bio_clue', 'seiyuu_check'];
+        const qType = types[(s.round - 1) % types.length];
+
+        let prompt = 'Qui est ce personnage ?';
+        let subPrompt = '';
+        let zoomStyle = '';
+
+        if (qType === 'portrait_zoom') {
+          prompt = 'Portrait Zoomé — Identifiez ce personnage !';
+          zoomStyle = 'transform: scale(2.05); transform-origin: center 22%;';
+        } else if (qType === 'which_anime') {
+          prompt = `De quel anime vient « ${target.name} » ?`;
+          subPrompt = 'Sélectionnez la série correspondante';
+        } else if (qType === 'bio_clue') {
+          prompt = 'Extrait de Biographie — Qui est décrit ici ?';
+          subPrompt = `« ${target.description} »`;
+        } else if (qType === 'seiyuu_check') {
+          prompt = `Voix Japonaise (Seiyuu) : ${target.seiyuu}`;
+          subPrompt = 'À quel personnage prête-t-il/elle sa voix ?';
+        }
+
+        s.currentQuestion = { type: qType, target, options, prompt, subPrompt, zoomStyle };
+        s.answered = false;
+        s.selectedOptionId = null;
+        s.timeLeft = s.maxTime;
+        s.elapsedSeconds = 0;
+
+        ModifierSystem.runHook('onRoundStart', { engineState: s });
+      },
+
+      onAction(action) {
+        const s = this.state;
+        if (this.isOver()) return s;
+
+        if (action.type === 'ANSWER' && !s.answered) {
+          s.answered = true;
+          s.selectedOptionId = action.optionId;
+          const target = s.currentQuestion.target;
+          const isCorrect = action.optionId === target.id;
+
+          ModifierSystem.runHook('onGuess', { isCorrect, engineState: s });
+
+          if (isCorrect) {
+            AudioFX.play('success');
+            s.correctCount += 1;
+            s.streak += 1;
+            s.bestStreak = Math.max(s.bestStreak, s.streak);
+            let pts = 200 + Math.round(s.timeLeft * 10) + (s.streak * 35);
+            const modPayload = { baseScore: pts };
+            ModifierSystem.runHook('modifyScore', modPayload);
+            s.score += modPayload.baseScore;
+          } else {
+            AudioFX.play('error');
+            s.streak = 0;
+            s.missedCharacters.push(target);
+          }
+        }
+
+        if (action.type === 'NEXT_ROUND') {
+          if (s.forceGameOver || s.round >= s.totalRounds) {
+            s.forceGameOver = true;
+            s.won = s.correctCount >= Math.ceil(s.totalRounds / 2);
+            if (!s.gameOverReason) {
+              s.gameOverReason = `Quiz terminé : ${s.correctCount} / ${s.totalRounds} bonnes réponses !`;
+            }
+            AudioFX.play(s.won ? 'victory' : 'error');
+          } else {
+            s.round += 1;
+            this.generateRound();
+          }
+        }
+
+        return s;
+      },
+
+      tick(dt) {
+        const s = this.state;
+        if (this.isOver() || s.answered) return;
+        s.elapsedSeconds += dt;
+        s.timeLeft = Math.max(0, s.timeLeft - dt);
+        if (s.timeLeft <= 0) {
+          this.onAction({ type: 'ANSWER', optionId: -1 });
+        }
+      },
+
+      getState() { return this.state; },
+      isOver() { return !!this.state?.forceGameOver; }
+    };
+
+    const GameEngine = {
+      activeGame: null,
+      timerInterval: null,
+
+      start() {
+        const gameId = Store.state.lobby.selectedGame;
+        const pool = Store.state.pool.filteredCharacters;
+        const settings = Store.state.lobby.settings;
+
+        if (!pool || pool.length < 8) {
+          UI.toast('Le pool doit contenir au moins 8 personnages.', 'error');
+          return;
+        }
+
+        if (gameId === 'guess_who') this.activeGame = GuessWhoGame;
+        else if (gameId === 'codenames') this.activeGame = CodeNamesGame;
+        else this.activeGame = QuizGame;
+
+        this.activeGame.init(pool, settings);
+        this.startLoop();
+        UI.navigate('game');
+      },
+
+      quickStart(gameId) {
+        Store.state.lobby.selectedGame = gameId;
+        this.start();
+      },
+
+      dispatch(action) {
+        if (!this.activeGame) return;
+        this.activeGame.onAction(action);
+
+        if (this.activeGame.isOver()) {
+          this.stopLoop();
+          const st = this.activeGame.getState();
+          const discovered = st.board || st.grid?.map(g => g.character) || st.targets || [];
+          Store.recordGameResult({
+            won: st.won,
+            score: st.score,
+            bestStreak: st.bestStreak,
+            discoveredChars: discovered
+          });
+          Store.state.lastResult = st;
+          UI.navigate('results');
+        } else {
+          UI.render();
+        }
+      },
+
+      startLoop() {
+        this.stopLoop();
+        let last = performance.now();
+        this.timerInterval = setInterval(() => {
+          if (!this.activeGame || Store.state.screen !== 'game') return;
+          const now = performance.now();
+          const dt = (now - last) / 1000;
+          last = now;
+          this.activeGame.tick(dt);
+          if (this.activeGame.isOver()) {
+            this.dispatch({ type: 'SYNC_OVER' });
+          } else {
+            UI.updateGameLiveElements();
+          }
+        }, 200);
+      },
+
+      stopLoop() {
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 5. MODULE /ui : INTERFACE MODERN ANIME GLASSMORPHISM
+     * =========================================================================
+     */
+    const UI = {
+      navigate(screen) {
+        if (Store.state.screen === 'game' && screen !== 'game' && screen !== 'results') {
+          GameEngine.stopLoop();
+        }
+        Store.state.screen = screen;
+        this.updateActiveNav();
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      toggleSettingsModal(show) {
+        const modal = document.getElementById('settings-modal');
+        if (!modal) return;
+        modal.classList.toggle('hidden', !show);
+      },
+
+      updateActiveNav() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === Store.state.screen;
+          btn.classList.toggle('bg-white/10', active);
+          btn.classList.toggle('text-white', active);
+        });
+      },
+
+      updateHeaderPoolBadge() {
+        const textEl = document.getElementById('header-pool-text');
+        const avatarsEl = document.getElementById('header-pool-avatars');
+        if (!textEl) return;
+
+        const { filteredCharacters, animeCount, source } = Store.state.pool;
+        const label = source === 'anilist' ? `AniList • ${Store.state.player.anilistUser}` : 'Pool Populaire';
+        textEl.textContent = `${label} (${filteredCharacters.length} persos • ${animeCount} anime)`;
+
+        if (avatarsEl) {
+          avatarsEl.innerHTML = filteredCharacters.slice(0, 4).map(c =>
+            `<img src="${c.image}" alt="" class="w-6 h-6 rounded-full object-cover object-top ring-2 ring-night" />`
+          ).join('');
+        }
+      },
+
+      updateNavModCount() {
+        const badge = document.getElementById('nav-mod-badge');
+        if (!badge) return;
+        const count = Store.state.activeModifiers.length;
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+      },
+
+      toggleAccessibility(key, value) {
+        Store.state.accessibility[key] = value;
+        Store.applyAccessibilityClasses();
+        Store.save();
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const borders = {
+          info: 'border-electric text-slate-100',
+          success: 'border-emerald-400 text-emerald-200',
+          error: 'border-sakura text-rose-200'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto glass-panel px-4 py-3 rounded-2xl border-l-4 shadow-2xl text-xs sm:text-sm font-medium animate-view ${borders[type] || borders.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 250);
+        }, 3500);
+      },
+
+      portraitImg(char, extraClasses = '', styleAttr = '') {
+        const fallback = `https://placehold.co/300x400/131826/38BDF8?text=${encodeURIComponent(char.name.slice(0, 12))}`;
+        return `<img src="${char.image}" alt="${char.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" class="object-cover object-top ${extraClasses}" style="${styleAttr}" />`;
+      },
+
+      render() {
+        const root = document.getElementById('app-root');
+        if (!root) return;
+        const screen = Store.state.screen;
+
+        if (screen === 'menu') root.innerHTML = this.renderMenu();
+        else if (screen === 'lobby') root.innerHTML = this.renderLobby();
+        else if (screen === 'game') root.innerHTML = this.renderGame();
+        else if (screen === 'results') root.innerHTML = this.renderResults();
+        else if (screen === 'profile') root.innerHTML = this.renderProfile();
+        else if (screen === 'docs') root.innerHTML = this.renderDocs();
+      },
+
+      // -----------------------------------------------------------------------
+      // ÉCRAN 1 : ACCUEIL ASYMÉTRIQUE MODERNE (2 COLONNES)
+      // -----------------------------------------------------------------------
+      renderMenu() {
+        const { player, pool, activeModifiers, filtersExpanded, importingAniList } = Store.state;
+        const previewChars = pool.filteredCharacters.slice(0, 6);
+
+        const quickGames = [
+          {
+            id: 'guess_who',
+            title: 'Qui est-ce ?',
+            subtitle: 'Déduction & Élimination',
+            badge: '1–2 JOUEURS',
+            badgeClass: 'bg-electric/15 text-electric border-electric/30',
+            desc: 'Posez des questions Oui/Non sur les attributs AniList et démasquez le personnage secret.',
+            accent: 'hover:border-electric/60',
+            iconSvg: `<svg class="w-6 h-6 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8a2 2 0 0 1 2 2c0 1.5-2 1.8-2 3"/><circle cx="11" cy="16" r=".5" fill="currentColor"/></svg>`
+          },
+          {
+            id: 'codenames',
+            title: 'Code Name 5×5',
+            subtitle: 'Espionnage & Associations',
+            badge: 'ÉQUIPES • 25 CARTES',
+            badgeClass: 'bg-sakura/15 text-sakura border-sakura/30',
+            desc: 'Donnez un indice en 1 mot pour relier vos agents secrets sans réveiller l’Assassin.',
+            accent: 'hover:border-sakura/60',
+            iconSvg: `<svg class="w-6 h-6 text-sakura" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`
+          },
+          {
+            id: 'quiz',
+            title: 'Quiz Personnage',
+            subtitle: 'Zoom, Bio & Seiyuu',
+            badge: 'CHRONO • COMBOS',
+            badgeClass: 'bg-amberGold/15 text-amberGold border-amberGold/30',
+            desc: 'Identifiez les personnages via leurs portraits zoomés, extraits de bio et doubleurs japonais.',
+            accent: 'hover:border-amberGold/60',
+            iconSvg: `<svg class="w-6 h-6 text-amberGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+          }
+        ];
+
+        return `
+          <div class="animate-view grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- COLONNE GAUCHE (7 cols) : HERO, IMPORT ANILIST & FILTRES -->
+            <div class="lg:col-span-7 space-y-6">
+              <section class="glass-panel rounded-3xl p-6 sm:p-8 manga-dots relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigoGlow/15 border border-indigoGlow/30 text-indigoGlow text-xs font-semibold mb-4">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigoGlow animate-ping"></span>
+                  <span>Synchronisation GraphQL AniList en direct</span>
+                </div>
+
+                <h1 class="font-display font-black text-3xl sm:text-5xl tracking-tight text-white leading-[1.08] mb-3">
+                  L’arène multijoueur de <span class="text-transparent bg-clip-text bg-gradient-to-r from-sakura via-indigoGlow to-electric">vos personnages d’anime.</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 max-w-xl">
+                  Connectez votre profil AniList pour jouer avec les héros de votre propre liste, ou lancez immédiatement une partie avec le Top 100 mondial.
+                </p>
+
+                <!-- Carte de configuration Joueur & Import AniList -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-night/75 border border-white/10 space-y-4">
+                  <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-400 mb-1.5">Votre Pseudo</label>
+                      <input type="text" value="${player.name}" onchange="Handlers.updatePlayerName(this.value)"
+                        placeholder="Ex: KiraRunner"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-card border border-white/10 focus:border-electric focus:outline-none text-sm font-semibold text-white transition" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-400 mb-1.5">Compte AniList (Optionnel)</label>
+                      <div class="flex gap-2">
+                        <input id="input-anilist-user" type="text" value="${player.anilistUser}"
+                          placeholder="Pseudo AniList..."
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-card border border-white/10 focus:border-sakura focus:outline-none text-sm text-white transition" />
+                        <button onclick="Handlers.importAniList()" ${importingAniList ? 'disabled' : ''}
+                          class="btn-modern px-4 py-2.5 rounded-xl bg-sakura hover:bg-sakura/90 text-white font-bold text-xs sm:text-sm whitespace-nowrap shadow-lg shadow-sakura/20 disabled:opacity-50">
+                          ${importingAniList ? 'Sync...' : 'Importer'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${importingAniList ? `
+                    <div class="w-full h-1.5 bg-card rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-sakura via-indigoGlow to-electric w-2/3 animate-pulse rounded-full"></div>
+                    </div>
+                  ` : ''}
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button onclick="Handlers.usePopularPool()"
+                      class="btn-modern px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 ${pool.source === 'popular' ? 'bg-electric/15 border-electric/40 text-electric' : 'bg-card border-white/10 text-slate-300 hover:text-white'}">
+                      <span>★</span> Utiliser le Pool Populaire (100+ Persos)
+                    </button>
+
+                    <button onclick="Handlers.toggleFiltersAccordion()"
+                      class="px-3.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition">
+                      <span>🎛️ Filtres avancés</span>
+                      <span class="text-[10px]">${filtersExpanded ? '▲' : '▼'}</span>
+                    </button>
+                  </div>
+
+                  <!-- Accordéon Filtres Avancés -->
+                  ${filtersExpanded ? `
+                    <div class="pt-4 border-t border-white/10 grid sm:grid-cols-2 gap-3.5 animate-view">
+                      <div>
+                        <label class="block text-xs text-slate-400 mb-1">Statut liste AniList</label>
+                        <select onchange="Handlers.updateFilter('status', this.value)" class="w-full px-3 py-2 rounded-xl bg-card border border-white/10 text-xs text-white">
+                          <option value="ALL" ${pool.filters.status === 'ALL' ? 'selected' : ''}>Tous les statuts</option>
+                          <option value="COMPLETED" ${pool.filters.status === 'COMPLETED' ? 'selected' : ''}>Terminés (Completed)</option>
+                          <option value="CURRENT" ${pool.filters.status === 'CURRENT' ? 'selected' : ''}>En cours (Watching)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs text-slate-400 mb-1">Rôle du personnage</label>
+                        <select onchange="Handlers.updateFilter('role', this.value)" class="w-full px-3 py-2 rounded-xl bg-card border border-white/10 text-xs text-white">
+                          <option value="ALL" ${pool.filters.role === 'ALL' ? 'selected' : ''}>Tous (Main & Support)</option>
+                          <option value="MAIN" ${pool.filters.role === 'MAIN' ? 'selected' : ''}>Protagonistes (MAIN)</option>
+                          <option value="SUPPORTING" ${pool.filters.role === 'SUPPORTING' ? 'selected' : ''}>Secondaires (SUPPORTING)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs text-slate-400 mb-1">Année min : <strong class="text-electric">${pool.filters.yearMin}</strong></label>
+                        <input type="range" min="1990" max="2025" value="${pool.filters.yearMin}" oninput="Handlers.updateFilter('yearMin', Number(this.value))" class="w-full accent-electric" />
+                      </div>
+                      <div>
+                        <label class="block text-xs text-slate-400 mb-1">Favoris min : <strong class="text-sakura">${pool.filters.minFavourites}</strong></label>
+                        <input type="range" min="0" max="60000" step="5000" value="${pool.filters.minFavourites}" oninput="Handlers.updateFilter('minFavourites', Number(this.value))" class="w-full accent-sakura" />
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- Mini-galerie en direct de 6 portraits du pool filtré -->
+                <div class="mt-6">
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-semibold text-slate-400">
+                      Aperçu du pool actif • <strong class="text-white">${pool.filteredCharacters.length} personnages</strong> (${pool.animeCount} anime)
+                    </span>
+                    <button onclick="Handlers.refreshPool()" class="text-xs font-semibold text-electric hover:underline">↻ Mélanger / Actualiser</button>
+                  </div>
+                  <div class="grid grid-cols-6 gap-2">
+                    ${previewChars.map(c => `
+                      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-card border border-white/10">
+                        ${this.portraitImg(c, 'w-full h-full group-hover:scale-105 transition-transform duration-300')}
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night via-night/70 to-transparent p-1.5">
+                          <p class="text-[10px] font-bold text-white truncate">${c.name}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- COLONNE DROITE (5 cols) : SÉLECTION RAPIDE DES 3 JEUX + SALON -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-display font-extrabold text-xl text-white">Choisir un mode de jeu</h2>
+                <button onclick="UI.navigate('lobby')" class="text-xs font-semibold text-sakura hover:underline">
+                  Salon & Modificateurs (${activeModifiers.length}) →
+                </button>
+              </div>
+
+              <div class="space-y-3.5">
+                ${quickGames.map(g => `
+                  <div class="glass-card rounded-2xl p-4 sm:p-5 ${g.accent}">
+                    <div class="flex items-start justify-between gap-3 mb-2.5">
+                      <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-night/90 border border-white/10 flex items-center justify-center flex-shrink-0">
+                          ${g.iconSvg}
+                        </div>
+                        <div>
+                          <span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold mb-1 ${g.badgeClass}">
+                            ${g.badge}
+                          </span>
+                          <h3 class="font-display font-extrabold text-lg text-white leading-tight">${g.title}</h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">${g.desc}</p>
+
+                    <div class="flex items-center gap-2">
+                      <button onclick="GameEngine.quickStart('${g.id}')"
+                        class="btn-modern flex-1 py-2.5 px-4 rounded-xl bg-white text-night hover:bg-electric hover:text-night font-bold text-xs sm:text-sm shadow-md">
+                        ▶ Jouer maintenant
+                      </button>
+                      <button onclick="Handlers.openLobbyForGame('${g.id}')"
+                        class="btn-modern py-2.5 px-3.5 rounded-xl bg-night/80 border border-white/10 hover:border-white/25 text-xs font-semibold text-slate-300 hover:text-white">
+                        Configurer
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Bannière accès rapide Modificateurs -->
+              <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border-indigoGlow/30">
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl">🌀</span>
+                  <div>
+                    <p class="font-bold text-sm text-white">Modificateurs de Gameplay</p>
+                    <p class="text-xs text-slate-400">${activeModifiers.length ? `${activeModifiers.length} modificateur(s) actif(s)` : 'Flou, Miroir, Mort subite, Mode Chaos...'}</p>
+                  </div>
+                </div>
+                <button onclick="Handlers.openModifiersTab()" class="btn-modern px-3.5 py-2 rounded-xl bg-indigoGlow/20 border border-indigoGlow/40 text-indigoGlow hover:bg-indigoGlow hover:text-night font-bold text-xs">
+                  Personnaliser
+                </button>
+              </div>
+            </div>
+
+          </div>
+        `;
+      },
+
+      // -----------------------------------------------------------------------
+      // ÉCRAN 2 : SALON DE JEU & MODIFICATEURS (AVEC ONGLETS CLAIRS)
+      // -----------------------------------------------------------------------
+      renderLobby() {
+        const { lobby, activeModifiers, pool, lobbyTab } = Store.state;
+
+        const gamesList = [
+          { id: 'guess_who', title: 'Qui est-ce ?', tag: 'Déduction • 1–2J' },
+          { id: 'codenames', title: 'Code Name 5×5', tag: 'Équipes • Espionnage' },
+          { id: 'quiz', title: 'Quiz Personnage', tag: 'Rapidité • Seiyuu' }
+        ];
+
+        return `
+          <div class="animate-view space-y-6">
+            <!-- En-tête du Salon -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <button onclick="UI.navigate('menu')" class="text-xs font-semibold text-slate-400 hover:text-white">← Accueil</button>
+                  <span class="text-slate-600">/</span>
+                  <span class="text-xs font-mono text-electric">SALON DE PRÉPARATION</span>
+                </div>
+                <h1 class="font-display font-black text-2xl sm:text-3xl text-white">Configuration & Modificateurs</h1>
+              </div>
+
+              <!-- Onglets Configuration / Modificateurs -->
+              <div class="flex items-center gap-2 bg-night/80 p-1.5 rounded-2xl border border-white/10">
+                <button onclick="Handlers.setLobbyTab('setup')"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${lobbyTab === 'setup' ? 'bg-electric text-night shadow' : 'text-slate-300 hover:text-white'}">
+                  1. Règles & Joueurs
+                </button>
+                <button onclick="Handlers.setLobbyTab('modifiers')"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${lobbyTab === 'modifiers' ? 'bg-sakura text-white shadow' : 'text-slate-300 hover:text-white'}">
+                  <span>2. Modificateurs</span>
+                  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${lobbyTab === 'modifiers' ? 'bg-white text-sakura' : 'bg-white/10 text-white'}">${activeModifiers.length}</span>
+                </button>
+              </div>
+
+              <!-- Code Salon -->
+              <div class="flex items-center gap-2.5 bg-night/80 px-4 py-2 rounded-2xl border border-white/10">
+                <span class="text-xs text-slate-400">Code Salon :</span>
+                <span class="font-mono font-extrabold text-base text-amberGold tracking-widest">${lobby.roomCode}</span>
+                <button onclick="Handlers.copyRoomCode()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
+                  Copier
+                </button>
+              </div>
+            </div>
+
+            ${lobbyTab === 'setup' ? `
+              <!-- ONGLET 1 : CONFIGURATION DE PARTIE -->
+              <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-6">
+                  <!-- Choix du jeu -->
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Jeu sélectionné</label>
+                    <div class="grid sm:grid-cols-3 gap-3">
+                      ${gamesList.map(g => {
+                        const active = lobby.selectedGame === g.id;
+                        return `
+                          <button onclick="Handlers.selectGame('${g.id}')"
+                            class="p-4 rounded-2xl border text-left transition ${active ? 'bg-electric/15 border-electric text-white shadow-lg shadow-electric/10' : 'bg-night/60 border-white/10 text-slate-300 hover:border-white/25'}">
+                            <p class="font-display font-extrabold text-base">${g.title}</p>
+                            <p class="text-[11px] text-slate-400 mt-1">${g.tag}</p>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Mode de jeu -->
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Mode de partie</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                      ${[
+                        { id: 'solo', label: '🎯 Solo' },
+                        { id: 'local', label: '👥 Multi Local (Pass & Play)' },
+                        { id: 'online', label: '🌐 Salon en ligne' }
+                      ].map(m => `
+                        <button onclick="Handlers.selectMode('${m.id}')"
+                          class="py-3 px-3 rounded-xl font-bold text-xs sm:text-sm border transition ${lobby.mode === m.id ? 'bg-indigoGlow text-night border-indigoGlow' : 'bg-night/60 border-white/10 text-slate-300 hover:border-white/25'}">
+                          ${m.label}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Réglages précis -->
+                  <div class="grid sm:grid-cols-3 gap-4 pt-2 border-t border-white/10">
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1.5">Grille (Qui est-ce)</label>
+                      <select onchange="Handlers.updateSetting('gridSize', Number(this.value))" class="w-full px-3 py-2.5 rounded-xl bg-night border border-white/10 text-sm text-white">
+                        <option value="16" ${lobby.settings.gridSize === 16 ? 'selected' : ''}>16 personnages (4×4)</option>
+                        <option value="24" ${lobby.settings.gridSize === 24 ? 'selected' : ''}>24 personnages (6×4)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1.5">Manches (Quiz)</label>
+                      <select onchange="Handlers.updateSetting('quizRounds', Number(this.value))" class="w-full px-3 py-2.5 rounded-xl bg-night border border-white/10 text-sm text-white">
+                        <option value="5" ${lobby.settings.quizRounds === 5 ? 'selected' : ''}>5 questions</option>
+                        <option value="8" ${lobby.settings.quizRounds === 8 ? 'selected' : ''}>8 questions</option>
+                        <option value="12" ${lobby.settings.quizRounds === 12 ? 'selected' : ''}>12 questions</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs text-slate-400 mb-1.5">Chrono par tour</label>
+                      <select onchange="Handlers.updateSetting('timerSeconds', Number(this.value))" class="w-full px-3 py-2.5 rounded-xl bg-night border border-white/10 text-sm text-white">
+                        <option value="12" ${lobby.settings.timerSeconds === 12 ? 'selected' : ''}>12s (Rapide)</option>
+                        <option value="20" ${lobby.settings.timerSeconds === 20 ? 'selected' : ''}>20s (Standard)</option>
+                        <option value="30" ${lobby.settings.timerSeconds === 30 ? 'selected' : ''}>30s (Confort)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Joueurs & Bouton Lancer -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                  <div>
+                    <div class="flex items-center justify-between mb-4">
+                      <h3 class="font-display font-extrabold text-lg text-white">Joueurs présents (${lobby.players.length}/4)</h3>
+                      <button onclick="Handlers.addGuestPlayer()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
+                        + Ajouter Joueur
+                      </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      ${lobby.players.map((p, idx) => `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-night/75 border border-white/10">
+                          <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sakura to-indigoGlow flex items-center justify-center font-display font-black text-xs text-white">
+                              J${idx + 1}
+                            </div>
+                            <div>
+                              <p class="font-bold text-sm text-white">${p.name}</p>
+                              <p class="text-[11px] text-slate-400">${p.isBot ? 'Adversaire IA' : 'Joueur Local'}</p>
+                            </div>
+                          </div>
+                          <button onclick="Handlers.togglePlayerReady('${p.id}')"
+                            class="px-3 py-1 rounded-full text-xs font-bold transition ${p.ready ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/5 text-slate-400'}">
+                            ${p.ready ? '✓ Prêt' : 'En attente'}
+                          </button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <button onclick="GameEngine.start()"
+                    class="btn-modern w-full py-4 rounded-2xl bg-gradient-to-r from-sakura via-indigoGlow to-electric text-white font-display font-black text-base sm:text-lg tracking-wide shadow-xl shadow-sakura/20">
+                    🚀 Lancer la partie (${pool.filteredCharacters.length} persos)
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <!-- ONGLET 2 : GRILLE DE MODIFICATEURS ÉLÉGANTE -->
+              <div class="space-y-5">
+                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                  <p class="text-xs sm:text-sm text-slate-300">
+                    Combinez plusieurs modificateurs pour transformer les règles visuelles, le chrono ou le pool de personnages.
+                  </p>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="ModifierSystem.pickRandom(1); UI.render();"
+                      class="btn-modern px-4 py-2 rounded-xl bg-card border border-electric/40 text-electric font-bold text-xs">
+                      🎲 Tirage Aléatoire (1)
+                    </button>
+                    <button onclick="ModifierSystem.pickRandom(3); UI.render();"
+                      class="btn-modern px-4 py-2 rounded-xl bg-gradient-to-r from-sakura to-indigoGlow text-white font-bold text-xs shadow-lg shadow-sakura/20">
+                      🌀 Mode Chaos (3 mods)
+                    </button>
+                    <button onclick="Store.state.activeModifiers = []; Store.save(); UI.updateNavModCount(); UI.render();"
+                      class="px-3 py-2 rounded-xl bg-night border border-white/10 text-slate-400 hover:text-white text-xs">
+                      Réinitialiser
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  ${MODIFIERS_REGISTRY.map(mod => {
+                    const isActive = activeModifiers.includes(mod.id);
+                    return `
+                      <button onclick="ModifierSystem.toggle('${mod.id}'); UI.render();"
+                        class="text-left glass-card rounded-2xl p-5 flex flex-col justify-between ${isActive ? 'border-2 border-sakura bg-cardHover shadow-lg shadow-sakura/15' : ''}">
+                        <div>
+                          <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">${mod.icon}</span>
+                            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase ${mod.catColor}">
+                              ${mod.category}
+                            </span>
+                          </div>
+                          <h3 class="font-display font-extrabold text-base text-white mb-1.5">${mod.name}</h3>
+                          <p class="text-xs text-slate-300 leading-relaxed mb-4">${mod.description}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                          <div class="flex flex-wrap gap-1">
+                            ${mod.compatibleGames.map(g => `
+                              <span class="px-1.5 py-0.5 rounded bg-night text-[10px] text-slate-400 font-medium">
+                                ${g === 'guess_who' ? 'Qui est-ce' : g === 'codenames' ? 'Code Name' : 'Quiz'}
+                              </span>
+                            `).join('')}
+                          </div>
+                          <span class="text-xs font-bold ${isActive ? 'text-sakura' : 'text-slate-500'}">
+                            ${isActive ? '● Actif' : '○ Off'}
+                          </span>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="flex justify-end">
+                  <button onclick="GameEngine.start()" class="btn-modern px-7 py-3.5 rounded-2xl bg-electric text-night font-display font-black text-sm">
+                    🚀 Lancer la partie avec ces modificateurs →
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      // -----------------------------------------------------------------------
+      // ÉCRAN 3 : ÉCRAN DE JEU ULTRA-SOIGNÉ
+      // -----------------------------------------------------------------------
+      renderGame() {
+        const game = GameEngine.activeGame;
+        if (!game) return this.renderLobby();
+        const st = game.getState();
+        const activeMods = ModifierSystem.getActive();
+
+        const hud = `
+          <div class="glass-panel rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-5">
+              <button onclick="UI.navigate('lobby')" class="px-3 py-2 rounded-xl bg-night/80 border border-white/10 hover:border-sakura/50 text-xs font-semibold text-slate-300 hover:text-white transition">
+                ← Quitter
+              </button>
+              <div class="h-6 w-px bg-white/10"></div>
+              <div>
+                <span class="block text-[10px] font-mono uppercase text-slate-400">Score</span>
+                <span id="hud-score" class="font-display font-black text-lg sm:text-xl text-electric">${st.score}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-mono uppercase text-slate-400">Série</span>
+                <span id="hud-streak" class="font-display font-black text-lg sm:text-xl text-amberGold">🔥 ${st.streak}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${activeMods.map(m => `
+                <span class="px-2.5 py-1 rounded-lg bg-sakura/15 border border-sakura/30 text-xs font-semibold text-rose-200">
+                  ${m.icon} ${m.name}
+                </span>
+              `).join('')}
+            </div>
+
+            ${st.gameId === 'quiz' ? `
+              <div class="flex items-center gap-2.5 bg-night/90 px-4 py-2 rounded-xl border border-white/10">
+                <span class="text-xs font-semibold text-slate-400">Temps</span>
+                <span id="hud-timer" class="font-mono font-extrabold text-lg text-electric">${Math.ceil(st.timeLeft)}s</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        if (st.gameId === 'guess_who') return hud + this.renderGuessWhoBoard(st);
+        if (st.gameId === 'codenames') return hud + this.renderCodeNamesBoard(st);
+        if (st.gameId === 'quiz') return hud + this.renderQuizBoard(st);
+        return '';
+      },
+
+      // --- PLATEAU 1 : QUI EST-CE ? ---
+      renderGuessWhoBoard(st) {
+        if (st.passScreen) {
+          return `
+            <div class="glass-panel rounded-3xl p-8 sm:p-12 text-center max-w-md mx-auto space-y-5 animate-view">
+              <div class="w-16 h-16 rounded-2xl bg-indigoGlow/20 border border-indigoGlow/40 flex items-center justify-center text-3xl mx-auto">🙈</div>
+              <h2 class="font-display font-black text-2xl text-white">Tour du Joueur ${st.turn}</h2>
+              <p class="text-slate-300 text-sm leading-relaxed">Passez l’appareil au <strong>Joueur ${st.turn}</strong> pour préserver le secret des grilles.</p>
+              <button onclick="GameEngine.dispatch({ type: 'CONFIRM_PASS' })"
+                class="btn-modern w-full py-3.5 rounded-2xl bg-electric text-night font-display font-black text-base">
+                Je suis prêt (Joueur ${st.turn})
+              </button>
+            </div>
+          `;
+        }
+
+        const eliminated = st.turn === 1 ? st.eliminatedP1 : st.eliminatedP2;
+        const ownSecret = st.turn === 1 ? st.secretForP2 : st.secretForP1;
+        const remainingCount = st.board.length - eliminated.length;
+        const elapsedRatio = Math.min(1, st.elapsedSeconds / 18);
+        const visual = ModifierSystem.computeVisualStyle({ elapsedRatio, elapsedSeconds: st.elapsedSeconds });
+
+        return `
+          <div class="animate-view grid lg:grid-cols-12 gap-6 items-start">
+            <!-- Grille des personnages -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="px-3 py-1 rounded-xl bg-electric/15 border border-electric/30 text-electric font-bold text-xs">
+                    Joueur ${st.turn}
+                  </span>
+                  <span class="text-sm font-semibold text-slate-300">
+                    Suspects restants : <strong class="text-white">${remainingCount}</strong> / ${st.board.length}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  ${st.isLocal2P ? `
+                    <button onclick="GameEngine.dispatch({ type: 'TOGGLE_REVEAL_SECRET' })"
+                      class="px-3 py-2 rounded-xl bg-night border border-white/10 text-xs font-semibold text-slate-300 hover:text-white">
+                      ${st.revealOwnSecret ? `🎭 Mon secret : ${ownSecret.name}` : '👁️ Mon personnage secret'}
+                    </button>
+                  ` : ''}
+
+                  <button onclick="GameEngine.dispatch({ type: 'TOGGLE_ACCUSE_MODE' })"
+                    class="btn-modern px-4 py-2 rounded-xl font-bold text-xs sm:text-sm ${st.accuseMode ? 'bg-amberGold text-night ring-4 ring-amberGold/30' : 'bg-sakura text-white shadow-lg shadow-sakura/20'}">
+                    ${st.accuseMode ? '🎯 Sélectionnez le coupable !' : '⚖️ Accuser / Deviner'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                ${st.board.map(char => {
+                  const isElim = eliminated.includes(char.id);
+                  return `
+                    <button onclick="GameEngine.dispatch({ type: 'TOGGLE_ELIMINATE', charId: ${char.id} })"
+                      class="group relative aspect-[3/4] rounded-2xl overflow-hidden border-2 transition-all text-left bg-card ${isElim ? 'opacity-30 grayscale border-white/5 scale-[0.97]' : st.accuseMode ? 'border-amberGold hover:scale-[1.03] shadow-lg shadow-amberGold/20' : 'border-white/10 hover:border-electric/60'}">
+                      ${visual.hiddenMemory
+                        ? `<div class="w-full h-full bg-cardHover flex items-center justify-center text-3xl font-black text-indigoGlow">?</div>`
+                        : this.portraitImg(char, 'w-full h-full group-hover:scale-105 transition-transform duration-300', visual.cssStyle)}
+
+                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night via-night/85 to-transparent p-2.5 pt-8">
+                        <p class="font-bold text-xs sm:text-sm text-white leading-tight truncate">
+                          ${visual.hideName ? '???' : char.name}
+                        </p>
+                        <p class="text-[10px] sm:text-[11px] text-electric/90 truncate mt-0.5">${char.animeTitle}</p>
+                      </div>
+
+                      ${isElim ? `
+                        <div class="absolute inset-0 bg-night/50 flex items-center justify-center">
+                          <span class="w-10 h-10 rounded-full bg-sakura/90 text-white flex items-center justify-center font-black text-lg shadow-lg">✕</span>
+                        </div>
+                      ` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Panneau Questions Oui/Non -->
+            <div class="lg:col-span-4 glass-panel rounded-3xl p-5 space-y-4">
+              <div>
+                <h3 class="font-display font-extrabold text-lg text-white flex items-center gap-2">
+                  <span class="text-electric">❓</span> Questions Oui / Non
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Interrogez les attributs AniList du personnage secret (-60 pts).</p>
+              </div>
+
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                ${st.availableQuestions.map(q => `
+                  <button onclick="GameEngine.dispatch({ type: 'ASK_QUESTION', questionId: '${q.id}' })"
+                    class="w-full text-left px-3.5 py-2.5 rounded-xl bg-night/80 hover:bg-cardHover border border-white/10 hover:border-electric/50 text-xs font-medium text-slate-200 transition">
+                    ${q.label}
+                  </button>
+                `).join('')}
+              </div>
+
+              ${st.qaHistory.length ? `
+                <div class="pt-3 border-t border-white/10 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-300">Historique des indices</span>
+                    <button onclick="GameEngine.dispatch({ type: 'AUTO_FILTER_LAST' })" class="text-xs font-semibold text-amberGold hover:underline">
+                      Éliminer auto
+                    </button>
+                  </div>
+                  <div class="space-y-1.5 max-h-44 overflow-y-auto">
+                    ${st.qaHistory.map(item => `
+                      <div class="px-3 py-2 rounded-xl bg-night/90 border border-white/5 text-xs flex items-center justify-between gap-2">
+                        <span class="text-slate-300 leading-snug">J${item.player} • ${item.question}</span>
+                        <span class="px-2 py-0.5 rounded-md font-mono font-extrabold text-[11px] ${item.answer ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sakura/20 text-sakura'}">
+                          ${item.answer ? 'OUI' : 'NON'}
+                        </span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      // --- PLATEAU 2 : CODE NAME 5x5 ---
+      renderCodeNamesBoard(st) {
+        const elapsedRatio = Math.min(1, st.elapsedSeconds / 20);
+        const visual = ModifierSystem.computeVisualStyle({ elapsedRatio, elapsedSeconds: st.elapsedSeconds });
+
+        const revealedStyles = {
+          red: 'border-sakura bg-sakura/20 ring-2 ring-sakura/40',
+          blue: 'border-electric bg-electric/20 ring-2 ring-electric/40',
+          bystander: 'border-slate-500 bg-slate-800/60',
+          assassin: 'border-amberGold bg-night ring-2 ring-amberGold'
+        };
+
+        const spymasterRing = {
+          red: 'border-sakura ring-2 ring-sakura/60',
+          blue: 'border-electric ring-2 ring-electric/60',
+          bystander: 'border-slate-500/60',
+          assassin: 'border-amberGold ring-2 ring-amberGold'
+        };
+
+        return `
+          <div class="animate-view space-y-4">
+            <!-- Barre de contrôle Code Name -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold ${st.currentTeam === 'red' ? 'bg-sakura text-white border-sakura shadow-lg shadow-sakura/20' : 'bg-night border-sakura/30 text-sakura'}">
+                  🔴 Sakura : ${st.redRemaining}
+                </div>
+                <div class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold ${st.currentTeam === 'blue' ? 'bg-electric text-night border-electric shadow-lg shadow-electric/20' : 'bg-night border-electric/30 text-electric'}">
+                  🔵 Électrique : ${st.blueRemaining}
+                </div>
+              </div>
+
+              <!-- Indice -->
+              <div class="flex flex-wrap items-center gap-2">
+                ${st.clue.active ? `
+                  <div class="px-4 py-2 rounded-xl bg-amberGold/15 border border-amberGold/40 text-amberGold font-mono font-bold text-xs sm:text-sm">
+                    INDICE : « ${st.clue.word} » (${st.clue.count}) • Essais : ${st.clue.guessesLeft}
+                  </div>
+                ` : `
+                  <input id="cn-clue-word" type="text" placeholder="Mot-indice..." class="px-3 py-2 rounded-xl bg-night border border-white/15 text-xs sm:text-sm w-36 text-white focus:border-amberGold focus:outline-none" />
+                  <input id="cn-clue-count" type="number" min="1" max="9" value="2" class="px-2 py-2 rounded-xl bg-night border border-white/15 text-xs sm:text-sm w-14 text-center text-white" />
+                  <button onclick="Handlers.submitCodeNameClue()" class="btn-modern px-3.5 py-2 rounded-xl bg-amberGold text-night font-bold text-xs">
+                    Valider l'indice
+                  </button>
+                `}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="GameEngine.dispatch({ type: 'REQUEST_SPYMASTER' })"
+                  class="px-3.5 py-2 rounded-xl border text-xs font-bold transition ${st.spymasterView ? 'bg-amberGold text-night border-amberGold' : 'bg-night border-white/15 text-slate-300 hover:text-white'}">
+                  👁️ ${st.spymasterView ? 'Masquer Carte-Clé' : 'Vue Maître-Espion'}
+                </button>
+                <button onclick="GameEngine.dispatch({ type: 'END_TURN' })"
+                  class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
+                  Fin du tour ⏭
+                </button>
+              </div>
+            </div>
+
+            ${st.spymasterWarning ? `
+              <div class="glass-panel rounded-2xl p-4 border-amberGold/50 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm font-semibold text-amberGold">⚠️ Confidentialité : seul le Maître-Espion doit consulter la carte-clé secrète.</span>
+                <div class="flex gap-2">
+                  <button onclick="GameEngine.dispatch({ type: 'CONFIRM_SPYMASTER' })" class="px-4 py-2 rounded-xl bg-amberGold text-night font-bold text-xs">Afficher la carte-clé</button>
+                  <button onclick="GameEngine.dispatch({ type: 'CANCEL_SPYMASTER' })" class="px-4 py-2 rounded-xl bg-night text-slate-300 text-xs">Annuler</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Plateau 5x5 -->
+            <div class="grid grid-cols-5 gap-2 sm:gap-3">
+              ${st.grid.map(card => {
+                const showRole = card.revealed || st.spymasterView;
+                const cardStyle = card.revealed
+                  ? revealedStyles[card.role]
+                  : st.spymasterView
+                    ? spymasterRing[card.role]
+                    : 'border-white/10 bg-card hover:border-white/30';
+
+                const stampLabel = {
+                  red: 'AGENT SAKURA',
+                  blue: 'AGENT ÉLECTRIQUE',
+                  assassin: '☠️ ASSASSIN',
+                  bystander: 'CIVIL NEUTRE'
+                }[card.role];
+
+                const stampBadge = {
+                  red: 'bg-sakura text-white',
+                  blue: 'bg-electric text-night',
+                  assassin: 'bg-amberGold text-night',
+                  bystander: 'bg-slate-600 text-white'
+                }[card.role];
+
+                return `
+                  <button onclick="GameEngine.dispatch({ type: 'REVEAL_CARD', index: ${card.index} })"
+                    ${card.revealed ? 'disabled' : ''}
+                    class="group relative aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden border-2 transition-all flex flex-col justify-end ${cardStyle}">
+                    ${!card.revealed ? (
+                      visual.hiddenMemory
+                        ? `<div class="absolute inset-0 bg-cardHover flex items-center justify-center text-xl font-black text-electric">?</div>`
+                        : this.portraitImg(card.character, `absolute inset-0 w-full h-full group-hover:scale-105 transition-transform duration-300 ${st.spymasterView ? 'opacity-50' : 'opacity-90'}`, visual.cssStyle)
+                    ) : ''}
+
+                    <div class="relative z-10 w-full p-1.5 sm:p-2 bg-gradient-to-t from-night via-night/90 to-transparent text-center">
+                      <p class="font-bold text-[10px] sm:text-xs text-white truncate">
+                        ${visual.hideName && !card.revealed ? '???' : card.character.name}
+                      </p>
+                      ${showRole ? `
+                        <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[8px] sm:text-[9px] font-mono font-extrabold uppercase ${stampBadge}">
+                          ${stampLabel}
+                        </span>
+                      ` : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // --- PLATEAU 3 : QUIZ PERSONNAGE ---
+      renderQuizBoard(st) {
+        const q = st.currentQuestion;
+        const elapsedRatio = Math.min(1, st.elapsedSeconds / st.maxTime);
+        const timePct = Math.max(0, Math.min(100, (st.timeLeft / st.maxTime) * 100));
+        const barColor = timePct > 45 ? 'bg-electric' : timePct > 20 ? 'bg-amberGold' : 'bg-sakura';
+        const visual = ModifierSystem.computeVisualStyle({ elapsedRatio, elapsedSeconds: st.elapsedSeconds });
+
+        return `
+          <div class="animate-view max-w-3xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+            <!-- Barre de temps fluide -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+                <span>Question <strong class="text-white">${st.round}</strong> sur ${st.totalRounds}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/5 text-electric font-mono uppercase text-[11px]">${q.type.replace('_', ' ')}</span>
+              </div>
+              <div class="w-full h-2 bg-night rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full ${barColor} transition-all duration-200 rounded-full" style="width: ${timePct}%"></div>
+              </div>
+            </div>
+
+            <div class="text-center space-y-2">
+              <h2 class="font-display font-black text-xl sm:text-2xl text-white">${q.prompt}</h2>
+              ${q.subPrompt ? `<p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed bg-night/60 p-3 rounded-2xl border border-white/5">${q.subPrompt}</p>` : ''}
+            </div>
+
+            ${q.type !== 'bio_clue' ? `
+              <div class="w-44 h-56 sm:w-52 sm:h-64 mx-auto rounded-2xl overflow-hidden border-2 border-white/15 bg-night shadow-2xl relative">
+                ${visual.hiddenMemory && !st.answered
+                  ? `<div class="w-full h-full flex items-center justify-center text-4xl font-black text-indigoGlow">?</div>`
+                  : this.portraitImg(q.target, 'w-full h-full transition-all duration-300', `${st.answered ? '' : `${q.zoomStyle} ${visual.cssStyle}`}`)}
+              </div>
+            ` : ''}
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              ${q.options.map(opt => {
+                const label = q.type === 'which_anime' ? opt.animeTitle : opt.name;
+                let btnClass = 'bg-night/80 border-white/10 hover:border-electric text-white hover:bg-cardHover';
+
+                if (st.answered) {
+                  if (opt.id === q.target.id) btnClass = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                  else if (opt.id === st.selectedOptionId) btnClass = 'bg-sakura/20 border-sakura text-rose-200';
+                  else btnClass = 'bg-night/40 border-white/5 text-slate-500';
+                }
+
+                return `
+                  <button onclick="GameEngine.dispatch({ type: 'ANSWER', optionId: ${opt.id} })"
+                    ${st.answered ? 'disabled' : ''}
+                    class="p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-2 ${btnClass}">
+                    <span class="font-semibold text-sm sm:text-base">${label}</span>
+                    ${st.answered && opt.id === q.target.id ? '<span class="text-emerald-400 font-black">✓</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${st.answered ? `
+              <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/10">
+                <p class="text-xs sm:text-sm text-slate-300">
+                  Réponse : <strong class="text-white">${q.target.name}</strong> <span class="text-electric">(${q.target.animeTitle})</span>
+                </p>
+                <button onclick="GameEngine.dispatch({ type: 'NEXT_ROUND' })"
+                  class="btn-modern px-6 py-3 rounded-xl bg-electric text-night font-display font-black text-sm">
+                  ${st.round >= st.totalRounds || st.forceGameOver ? 'Voir le bilan →' : 'Manche suivante →'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      updateGameLiveElements() {
+        const game = GameEngine.activeGame;
+        if (!game) return;
+        const st = game.getState();
+        const timerEl = document.getElementById('hud-timer');
+        if (timerEl && st.timeLeft !== undefined) {
+          timerEl.textContent = `${Math.ceil(st.timeLeft)}s`;
+          timerEl.classList.toggle('text-sakura', st.timeLeft <= 5);
+        }
+        const bar = document.getElementById('quiz-progress-bar');
+        if (bar && st.maxTime) {
+          const pct = Math.max(0, Math.min(100, (st.timeLeft / st.maxTime) * 100));
+          bar.style.width = `${pct}%`;
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // ÉCRAN 4 : BILAN & FIN DE PARTIE
+      // -----------------------------------------------------------------------
+      renderResults() {
+        const res = Store.state.lastResult;
+        if (!res) return this.renderMenu();
+
+        const missedMap = new Map();
+        (res.missedCharacters || []).forEach(c => { if (c) missedMap.set(c.id, c); });
+        const missed = Array.from(missedMap.values());
+
+        return `
+          <div class="animate-view max-w-4xl mx-auto space-y-6">
+            <div class="glass-panel rounded-3xl p-8 sm:p-10 text-center space-y-5">
+              <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl ${res.won ? 'bg-emerald-500/20 border border-emerald-400/40' : 'bg-sakura/20 border border-sakura/40'}">
+                ${res.won ? '🏆' : '💥'}
+              </div>
+              <h1 class="font-display font-black text-3xl sm:text-4xl text-white">
+                ${res.won ? 'Victoire dans l’Arène !' : 'Fin de la partie'}
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base">${res.gameOverReason || 'Partie terminée !'}</p>
+
+              <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto pt-2">
+                <div class="p-4 rounded-2xl bg-night/80 border border-white/10">
+                  <span class="block text-[11px] text-slate-400 mb-1">Score final</span>
+                  <span class="font-display font-black text-2xl text-electric">${res.score}</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-night/80 border border-white/10">
+                  <span class="block text-[11px] text-slate-400 mb-1">Meilleure série</span>
+                  <span class="font-display font-black text-2xl text-amberGold">🔥 ${res.bestStreak}</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-night/80 border border-white/10">
+                  <span class="block text-[11px] text-slate-400 mb-1">Modificateurs</span>
+                  <span class="font-display font-black text-2xl text-sakura">${Store.state.activeModifiers.length}</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3 pt-4">
+                <button onclick="GameEngine.start()" class="btn-modern px-7 py-3.5 rounded-2xl bg-electric text-night font-display font-black text-sm">
+                  ↻ Rejouer immédiatement
+                </button>
+                <button onclick="UI.navigate('lobby')" class="btn-modern px-6 py-3.5 rounded-2xl bg-card border border-white/15 text-white font-bold text-sm">
+                  Retour au Salon
+                </button>
+                <button onclick="UI.navigate('menu')" class="btn-modern px-5 py-3.5 rounded-2xl bg-night border border-white/10 text-slate-300 font-semibold text-sm">
+                  Accueil
+                </button>
+              </div>
+            </div>
+
+            ${missed.length ? `
+              <div class="glass-panel rounded-3xl p-6 space-y-4">
+                <h2 class="font-display font-extrabold text-lg text-white">📖 Personnages à réviser (${missed.length})</h2>
+                <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  ${missed.map(c => `
+                    <a href="https://anilist.co/character/${c.id}" target="_blank" rel="noopener noreferrer"
+                      class="flex items-center gap-3 p-3 rounded-2xl bg-night/80 hover:bg-cardHover border border-white/10 transition">
+                      ${this.portraitImg(c, 'w-14 h-18 rounded-xl flex-shrink-0')}
+                      <div class="min-w-0">
+                        <p class="font-bold text-sm text-white truncate">${c.name}</p>
+                        <p class="text-xs text-electric truncate">${c.animeTitle}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Voir sur AniList ↗</p>
+                      </div>
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      // -----------------------------------------------------------------------
+      // ÉCRAN 5 : PROFIL & SUCCÈS
+      // -----------------------------------------------------------------------
+      renderProfile() {
+        const { player } = Store.state;
+        const s = player.stats;
+
+        return `
+          <div class="animate-view space-y-6">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+              <div>
+                <span class="text-xs font-mono text-electric uppercase">Profil Joueur</span>
+                <h1 class="font-display font-black text-3xl text-white mt-1">${player.name}</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                  Compte AniList : <strong class="text-sakura">${player.anilistUser || 'Non connecté (Pool Populaire)'}</strong>
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="px-4 py-3 rounded-2xl bg-night/80 border border-white/10 text-center">
+                  <p class="text-[11px] text-slate-400">Parties</p>
+                  <p class="font-display font-black text-2xl text-white">${s.gamesPlayed}</p>
+                </div>
+                <div class="px-4 py-3 rounded-2xl bg-night/80 border border-white/10 text-center">
+                  <p class="text-[11px] text-slate-400">Victoires</p>
+                  <p class="font-display font-black text-2xl text-emerald-400">${s.wins}</p>
+                </div>
+                <div class="px-4 py-3 rounded-2xl bg-night/80 border border-white/10 text-center">
+                  <p class="text-[11px] text-slate-400">Score cumulé</p>
+                  <p class="font-display font-black text-2xl text-amberGold">${s.totalScore}</p>
+                </div>
+                <div class="px-4 py-3 rounded-2xl bg-night/80 border border-white/10 text-center">
+                  <p class="text-[11px] text-slate-400">Persos vus</p>
+                  <p class="font-display font-black text-2xl text-electric">${s.discoveredIds.length}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+              <h2 class="font-display font-extrabold text-xl text-white">🏆 Succès débloqués (${player.achievements.length}/${ACHIEVEMENTS_CATALOG.length})</h2>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${ACHIEVEMENTS_CATALOG.map(ach => {
+                  const unlocked = player.achievements.includes(ach.id);
+                  return `
+                    <div class="p-4 rounded-2xl border ${unlocked ? 'bg-cardHover border-amberGold/50' : 'bg-night/60 border-white/5 opacity-50'} flex items-start gap-3">
+                      <span class="text-2xl">${ach.icon}</span>
+                      <div>
+                        <h3 class="font-bold text-sm ${unlocked ? 'text-amberGold' : 'text-slate-300'}">${ach.title}</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">${ach.desc}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // -----------------------------------------------------------------------
+      // ÉCRAN 6 : DOCUMENTATION ARCHITECTURE & MODDING
+      // -----------------------------------------------------------------------
+      renderDocs() {
+        return `
+          <div class="animate-view max-w-4xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 space-y-6 text-sm text-slate-300 leading-relaxed">
+            <div class="border-b border-white/10 pb-4">
+              <span class="text-xs font-mono text-electric uppercase">Architecture & Extensibilité</span>
+              <h1 class="font-display font-black text-2xl sm:text-3xl text-white mt-1">ANIVERSE // ARENA — Guide Développeur</h1>
+            </div>
+
+            <section class="space-y-2">
+              <h2 class="font-display font-bold text-lg text-electric">1. Structure Modulaire</h2>
+              <ul class="list-disc pl-5 space-y-1 text-xs font-mono">
+                <li><strong>Store (/state)</strong> : Persistance localStorage, profil joueur, succès et préférences d'accessibilité.</li>
+                <li><strong>AniListService (/services/anilist)</strong> : Requêtes GraphQL <code>MediaListCollection</code> et Top 100 mondial avec cache 6h.</li>
+                <li><strong>ModifierSystem (/modifiers)</strong> : Architecture par hooks (<code>onRoundStart</code>, <code>onGuess</code>, <code>modifyScore</code>, <code>renderTransform</code>, <code>onInitCodeNames</code>).</li>
+                <li><strong>GameEngine (/games)</strong> : Interface uniforme <code>{ init, onAction, getState, isOver }</code> pour Qui est-ce ?, Code Name 5×5 et Quiz.</li>
+              </ul>
+            </section>
+
+            <section class="space-y-2">
+              <h2 class="font-display font-bold text-lg text-sakura">2. Ajouter un Modificateur</h2>
+              <pre class="p-4 rounded-2xl bg-night border border-white/10 font-mono text-xs text-slate-200 overflow-x-auto">{
+  id: 'gravity_flip',
+  name: 'Gravité Inversée',
+  icon: '🙃',
+  category: 'Visuel',
+  description: 'Retourne tous les portraits à 180°.',
+  compatibleGames: ['guess_who', 'codenames', 'quiz'],
+  hooks: {
+    renderTransform() { return { transform: 'rotate(180deg)' }; }
+  }
+}</pre>
+            </section>
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 6. GESTIONNAIRES D'INTERACTIONS (HANDLERS)
+     * =========================================================================
+     */
+    const Handlers = {
+      updatePlayerName(val) {
+        const clean = (val || '').trim() || 'KiraRunner';
+        Store.state.player.name = clean;
+        if (Store.state.lobby.players[0]) Store.state.lobby.players[0].name = clean;
+        Store.save();
+      },
+
+      async importAniList() {
+        const input = document.getElementById('input-anilist-user');
+        const username = input?.value || '';
+        Store.state.importingAniList = true;
+        UI.render();
+
+        try {
+          const chars = await AniListService.importUserPool(username, false);
+          AudioFX.play('success');
+          UI.toast(`✅ ${chars.length} personnages importés depuis AniList (${username}) !`, 'success');
+        } catch (err) {
+          AudioFX.play('error');
+          UI.toast(`❌ ${err.message}`, 'error');
+        } finally {
+          Store.state.importingAniList = false;
+          UI.render();
+        }
+      },
+
+      async usePopularPool() {
+        await AniListService.loadPopularPool(false);
+        AudioFX.play('click');
+        UI.toast('★ Pool Populaire (Top 100 AniList) activé !', 'info');
+        UI.render();
+      },
+
+      async refreshPool() {
+        if (Store.state.pool.source === 'anilist' && Store.state.player.anilistUser) {
+          await AniListService.importUserPool(Store.state.player.anilistUser, true);
+        } else {
+          Store.state.pool.rawCharacters = Utils.shuffle(Store.state.pool.rawCharacters);
+          AniListService.applyFilters();
+        }
+        AudioFX.play('click');
+        UI.render();
+      },
+
+      toggleFiltersAccordion() {
+        Store.state.filtersExpanded = !Store.state.filtersExpanded;
+        UI.render();
+      },
+
+      updateFilter(key, value) {
+        Store.state.pool.filters[key] = value;
+        AniListService.applyFilters();
+        UI.render();
+      },
+
+      openLobbyForGame(gameId) {
+        Store.state.lobby.selectedGame = gameId;
+        Store.state.lobbyTab = 'setup';
+        UI.navigate('lobby');
+      },
+
+      openModifiersTab() {
+        Store.state.lobbyTab = 'modifiers';
+        UI.navigate('lobby');
+      },
+
+      setLobbyTab(tab) {
+        Store.state.lobbyTab = tab;
+        AudioFX.play('click');
+        UI.render();
+      },
+
+      selectGame(gameId) {
+        Store.state.lobby.selectedGame = gameId;
+        AudioFX.play('click');
+        UI.render();
+      },
+
+      selectMode(mode) {
+        Store.state.lobby.mode = mode;
+        if (mode === 'online') {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          Store.state.lobby.roomCode = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        }
+        AudioFX.play('click');
+        UI.render();
+      },
+
+      updateSetting(key, val) {
+        Store.state.lobby.settings[key] = val;
+      },
+
+      addGuestPlayer() {
+        const players = Store.state.lobby.players;
+        if (players.length >= 4) {
+          UI.toast('Maximum 4 joueurs dans ce salon.', 'info');
+          return;
+        }
+        const idx = players.length + 1;
+        players.push({ id: `p${idx}`, name: `Joueur_${idx}`, ready: true, isBot: false });
+        AudioFX.play('click');
+        UI.render();
+      },
+
+      togglePlayerReady(id) {
+        const p = Store.state.lobby.players.find(item => item.id === id);
+        if (p) p.ready = !p.ready;
+        AudioFX.play('click');
+        UI.render();
+      },
+
+      copyRoomCode() {
+        const code = Store.state.lobby.roomCode;
+        const tmp = document.createElement('textarea');
+        tmp.value = code;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+        UI.toast(`Code salon « ${code} » copié !`, 'success');
+      },
+
+      submitCodeNameClue() {
+        const word = document.getElementById('cn-clue-word')?.value || '';
+        const count = document.getElementById('cn-clue-count')?.value || 1;
+        GameEngine.dispatch({ type: 'SET_CLUE', word, count });
+      }
+    };
+
+    /**
+     * =========================================================================
+     * INITIALISATION
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      Store.load();
+      UI.updateNavModCount();
+      UI.updateActiveNav();
+      UI.render();
+
+      await AniListService.loadPopularPool(false);
+      UI.render();
+    });
+  </script>
+</body>
+</html>
