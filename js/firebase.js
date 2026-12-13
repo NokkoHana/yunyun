@@ -1,4 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
 import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
@@ -7,7 +8,6 @@ import {
 
 import { Store, AudioFX } from './store.js';
 
-// Remplacez ces valeurs par votre configuration Firebase Console
 const firebaseConfig = {
   apiKey: "AIzaSyA-QvRHFmkEsBQsEqErLTdyB2cYEX2ZeIQ",
   authDomain: "anime-f0cfe.firebaseapp.com",
@@ -16,9 +16,11 @@ const firebaseConfig = {
   messagingSenderId: "355373046622",
   appId: "1:355373046622:web:5a443ff478717530654dcf",
   measurementId: "G-5S4XMRYBYG"
+};
 
 export const FirebaseService = {
   app: null,
+  analytics: null,
   auth: null,
   db: null,
   appId: 'aniverse-arena-prod',
@@ -29,7 +31,7 @@ export const FirebaseService = {
     try {
       const config = (typeof window.__firebase_config !== 'undefined')
         ? JSON.parse(window.__firebase_config)
-        : DEFAULT_FIREBASE_CONFIG;
+        : firebaseConfig;
 
       if (typeof window.__app_id !== 'undefined') {
         this.appId = window.__app_id;
@@ -38,6 +40,10 @@ export const FirebaseService = {
       this.app = initializeApp(config);
       this.auth = getAuth(this.app);
       this.db = getFirestore(this.app);
+
+      isSupported().then((ok) => {
+        if (ok) this.analytics = getAnalytics(this.app);
+      }).catch(() => {});
 
       onAuthStateChanged(this.auth, (user) => {
         if (user) {
@@ -54,7 +60,8 @@ export const FirebaseService = {
         await signInAnonymously(this.auth);
       }
     } catch (err) {
-      console.warn('Mode hors-ligne (Firebase non configuré) :', err.message);
+      console.warn('Erreur d’initialisation Firebase :', err.message);
+      this.onNotify?.('Connexion Firebase impossible : vérifiez Authentication (Anonyme) et Firestore dans la console.', 'error');
     }
   },
 
@@ -91,7 +98,9 @@ export const FirebaseService = {
       if (this.onUpdateUI && Store.state.screen === 'menu') {
         this.onUpdateUI();
       }
-    }, () => {});
+    }, (err) => {
+      console.warn('Écoute salons publics interrompue :', err.message);
+    });
   },
 
   async createRoom(isPublic = true) {
@@ -121,7 +130,7 @@ export const FirebaseService = {
       hostUid: uid,
       hostName: Store.state.player.name,
       isPublic: !!isPublic,
-      status: 'lobby', // 'lobby' | 'playing' | 'finished'
+      status: 'lobby',
       selectedGame: Store.state.lobby.selectedGame,
       settings: { ...Store.state.lobby.settings },
       activeModifiers: [...Store.state.activeModifiers],
