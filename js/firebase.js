@@ -8,14 +8,14 @@ import {
 import { Store, AudioFX } from './store.js';
 
 // Remplacez ces valeurs par votre configuration Firebase Console
-const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "VOTRE_API_KEY",
-  authDomain: "votre-projet.firebaseapp.com",
-  projectId: "votre-projet",
-  storageBucket: "votre-projet.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
-};
+const firebaseConfig = {
+  apiKey: "AIzaSyA-QvRHFmkEsBQsEqErLTdyB2cYEX2ZeIQ",
+  authDomain: "anime-f0cfe.firebaseapp.com",
+  projectId: "anime-f0cfe",
+  storageBucket: "anime-f0cfe.firebasestorage.app",
+  messagingSenderId: "355373046622",
+  appId: "1:355373046622:web:5a443ff478717530654dcf",
+  measurementId: "G-5S4XMRYBYG"
 
 export const FirebaseService = {
   app: null,
