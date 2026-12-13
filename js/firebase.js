@@ -61,7 +61,7 @@ export const FirebaseService = {
       }
     } catch (err) {
       console.warn('Erreur d’initialisation Firebase :', err.message);
-      this.onNotify?.('Connexion Firebase impossible : vérifiez Authentication (Anonyme) et Firestore dans la console.', 'error');
+      this.onNotify?.('Connexion Firebase impossible : vérifiez Authentication (Anonyme) et Firestore.', 'error');
     }
   },
 
